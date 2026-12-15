@@ -10,7 +10,7 @@ different number in each is expected, not an error. Only combinations marked
 
 | Domain | Current value | Where defined | Semantic-change rule (proposed) |
 |---|---|---|---|
-| Package (`apgi`) | 1.1.0 | `pyproject.toml` | SemVer: major = incompatible API/numerics, minor = additive, patch = fixes with identical reference outputs |
+| Package (`apgi`) | 1.2.0 | `pyproject.toml` | SemVer: major = incompatible API/numerics, minor = additive, patch = fixes with identical reference outputs |
 | Config schema / version adapter | 1.1.0 | `adapters/version_adapter.py` `SPEC_VERSION` | Bumped when config keys are renamed/removed (migrations required) |
 | Reference model `apgi_reduced` | 1.0.0 | `models/reduced.py` | Any change to reference outputs ⇒ major; checkpoints/records from another version are refused (AUD-DEF-05) |
 | Canonical output schema | 2 | `adapters/canonical_outputs.py` | Bumped to 2 by adding `protocol_version` + `producer` (APGI-INT-001) |
@@ -27,8 +27,8 @@ different number in each is expected, not an error. Only combinations marked
 
 | apgi | Python | numpy | Protocol bundle | apgi-api schemas | Evidence |
 |---|---|---|---|---|---|
-| 1.1.0 (+ this change) | 3.10, 3.11, 3.12, 3.13 | 1.26.x (<2) | none (exploratory only) | none | CI `test` matrix, `package` (installed-wheel qualification) |
-| 1.1.0 `estimation` extra | 3.12 | ≥2 (separate env) | none | none | CI `estimation-pymc` |
+| 1.2.0 | 3.10, 3.11, 3.12, 3.13 | 1.26.x (<2) | none (exploratory only) | none | CI `test` matrix, `package` (installed-wheel qualification) |
+| 1.2.0 `estimation` extra | 3.12 | ≥2 (separate env) | none | none | CI `estimation-pymc` |
 
 ## Untested / blocked
 

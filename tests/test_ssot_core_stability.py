@@ -1,4 +1,4 @@
-"""SSOT §23 TC-13 for the v1.2 minimal core (core/ssot_core.py).
+"""SSOT §24 TC-13 for the v1.2 minimal core (core/ssot_core.py).
 
 Overflow, NaN and division by zero have defined handling:
 * non-finite inputs raise NonFiniteInputError before any state change (AUD-DEF-01);

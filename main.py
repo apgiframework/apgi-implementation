@@ -27,7 +27,7 @@ from pipeline import APGIPipeline
 from stats.hurst import estimate_hurst_robust
 
 # Release version; keep in step with pyproject.toml and CITATION.cff.
-APGI_VERSION = "1.1.0"
+APGI_VERSION = "1.2.0"
 
 # Initialize logger at module level
 logger = get_logger("apgi.main")

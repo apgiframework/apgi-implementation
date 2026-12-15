@@ -309,7 +309,7 @@ class NestedResonanceSystem:
         return phi_new
 
     def _compute_thresholds(self) -> np.ndarray:
-        """Apply EQ-MS-4 (SSOT §10.7) to all levels.
+        """Apply EQ-MS-4 (SSOT §12.7) to all levels.
         θ_l = θ_{0,l} · clip(1 + κ_down · (Π_{l+1}/Π_max) · cos(φ_{l+1}), 0.5, 1.5)
         The precision is normalized by Π_max and the factor bounded in [0.5, 1.5]
         (SSOT-P12; the former form without /Π_max spanned [0, 2] at Π_max = 10,

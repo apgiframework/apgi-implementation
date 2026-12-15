@@ -84,7 +84,7 @@ class PrecisionWeightedErrorChannel:
         gamma_minus: float = 2.0,
         reference_window: int | None = None,
     ):
-        """``reference_window`` (samples) selects the APGI v1.2 minimal-core order (SSOT §8):
+        """``reference_window`` (samples) selects the APGI v1.2 minimal-core order (SSOT §10):
         z is standardized against a sliding reference window that excludes the current error
         (EQ-STD-1), and the returned Π is computed from the variance BEFORE the current error
         enters it (step 4). ``None`` keeps the v1.1 decomposition (one shared estimator)."""

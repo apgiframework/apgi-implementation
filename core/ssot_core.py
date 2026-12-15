@@ -1,4 +1,4 @@
-"""APGI v1.2 minimal core: the canonical 15-step pipeline (SSOT §8, Math Spec v1.2 §13 Table 3).
+"""APGI v1.2 minimal core: the canonical 15-step pipeline (SSOT §10, Math Spec v1.2 §13 Table 3).
 
 This is the default `model_form="ssot_core"` path of `pipeline.APGIPipeline.step`. It follows the
 reference implementation `apgi_ref.core_step` in apgi-lean (verification/python/apgi_ref.py) step
@@ -99,9 +99,9 @@ def _restore_rng(rng: Any, state: Any) -> None:
 def step(
     pipe: Any, x_e: float, x_i: float, x_hat_e: float | None = None, x_hat_i: float | None = None
 ) -> dict:
-    """One canonical timestep on an APGIPipeline instance `pipe` (SSOT §8).
+    """One canonical timestep on an APGIPipeline instance `pipe` (SSOT §10).
 
-    TC-13 (SSOT §23): the step is computed into locals and committed only if every new state
+    TC-13 (SSOT §24): the step is computed into locals and committed only if every new state
     value is finite. An overflow (OverflowError, or a non-finite result from finite inputs)
     raises NonFiniteStateError and leaves the pipeline, its RNG and its history unchanged: the
     same atomic contract APGIPipeline.step gives non-finite inputs (AUD-DEF-01). Division by
@@ -169,7 +169,7 @@ def _compute(
     pr_e = pi_e_eff / float(cfg.get("pi_bar_e", 1.0))
     pr_i = pi_i_eff / float(cfg.get("pi_bar_i", 1.0))
     s_inst = pr_e * (abs(z_e) - M0) + pr_i * (abs(z_i_eff) - M0)  # 6
-    ne_factor = 1.0 + gamma_ne * g_ne if cfg.get("ne_on_threshold", False) else 1.0  # 7
+    ne_factor = 1.0 + gamma_ne * g_ne if cfg.get("ne_on_threshold", True) else 1.0  # 7
     u_max, tau_u = float(cfg.get("u_max", 0.0)), float(cfg.get("tau_u", 1.0))
     u = u_max * -math.expm1(-core.t_ep / tau_u) if u_max else 0.0
     theta = pipe.theta

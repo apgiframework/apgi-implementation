@@ -5,15 +5,17 @@ abstract: >-
   Reference implementation of the Allostatic Precision-Gated Ignition (APGI)
   framework: a computational model of conscious access as a discrete,
   precision-weighted, metabolically constrained ignition event crossing an
-  allostatically regulated threshold. Implements the full 18-step execution
-  pipeline of the APGI Mathematical Specification, including hierarchical
+  allostatically regulated threshold. The default model form is the APGI v1.2
+  minimal core: the canonical 15-step pipeline of the APGI Single Source of
+  Truth (SSOT §10; Mathematical Specification v1.2 §13). Hierarchical
   multi-timescale dynamics, Kuramoto phase coupling, a liquid-state-machine
-  reservoir substrate, and Landauer-grounded thermodynamic constraints.
+  reservoir substrate and Landauer-grounded thermodynamic constraints are
+  available as named extensions (SSOT §11).
 type: software
 license: MIT
-version: "1.1.0"
+version: "1.2.0"
 doi: 10.5281/zenodo.21632264
-date-released: "2026-10-17"
+date-released: "2026-12-15"
 repository-code: "https://github.com/apgiframework/apgi-implementation"
 url: "https://doi.org/10.5281/zenodo.21632264"
 authors:

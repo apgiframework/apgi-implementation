@@ -5,7 +5,7 @@ CONFIG = {
     # so a run is bit-for-bit reproducible from this value alone. None =
     # non-deterministic (OS entropy); set an int for any published result.
     "seed": None,
-    # Model form (SSOT §9): "ssot_core" = the APGI v1.2 minimal core (core/ssot_core.py);
+    # Model form (SSOT §11): "ssot_core" = the APGI v1.2 minimal core (core/ssot_core.py);
     # "legacy_v1_1" = the v1.1 pipeline, used automatically when an extension is enabled.
     "model_form": "ssot_core",
     # Reference windows of EQ-STD-1 (s), separate from the precision EMA (EQ-EMA-1/2).
@@ -31,7 +31,7 @@ CONFIG = {
     # 1.0 sat outside the canonical range, so every out-of-the-box run was
     # non-canonical.
     "theta_0": 0.35,
-    "theta_base": 0.35,  # θ₀ = 0.35 AU (SSOT §4.1, registry theta_baseline)
+    "theta_base": 0.35,  # θ₀ = 0.35 AU (SSOT §6.1, registry theta_baseline)
     "sigma2_e0": 1.0,
     "sigma2_i0": 1.0,
     # Numerical stability
@@ -68,7 +68,7 @@ CONFIG = {
     # dopaminergic reward-prediction-error bias, distinct from β_SM and
     # β_somatic (see the Somatic Marker block further down).
     "beta": 0.0,  # β_DA — alias for beta_da (backward compatibility)
-    "beta_da": 0.0,  # SSOT §4.2 default β_DA = 0  # β_DA — spec-preferred name (alias for backward compatibility)
+    "beta_da": 0.0,  # SSOT §6.2 default β_DA = 0  # β_DA — spec-preferred name (alias for backward compatibility)
     # --- Somatic marker parameters — THREE mathematically distinct β
     # symbols per Notation Appendix "β RANGE RECONCILIATION" / Cross-Series
     # Notation Consistency table. Never merge these into one range:
@@ -89,7 +89,7 @@ CONFIG = {
     "BETA_SM_RANGE": (0.1, 1.2),  # canonical range for β_SM
     "BETA_SM_WAKING_RANGE": (0.3, 0.8),  # typical waking sub-band for β_SM
     "BETA_SOMATIC_LINEAR_RANGE": (0.5, 2.5),  # canonical range for β_somatic (linear form)
-    # NE acts through BOTH pathways (SSOT §11, NE row: "both pathways share one
+    # NE acts through BOTH pathways (SSOT §14, NE row: "both pathways share one
     # clamped g_NE"; EQ-THEFF-1): Πⁱ_eff = g_NE·Πⁱ and θ_eff = θ·(1 + γ_NE·g_NE),
     # with the hard clamp |γ_NE|·g_NE ≤ 0.5. The default γ_NE = 0 makes the
     # threshold factor exactly 1, so default runs are unchanged. Disabling either

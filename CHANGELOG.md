@@ -8,6 +8,73 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+---
+
+## [1.2.0] - 2026-12-15
+
+Release aligned with APGI v1.2 (APGI Single Source of Truth, framework v1.2; apgi-lean
+specification 0.7.0). apgi-lean `verification/python/test_production.py` passes 80 of 80
+against this release, with every production divergence (PD-*, SSOT-P1 to SSOT-P13) resolved.
+
+**Numerical change.** The default model form, the operating point and the golden masters
+differ from 1.1.0. Results computed with 1.1.0 defaults (uncentered drive, per-step
+Bernoulli sampling, dt = 0.5 s, τ_S = 5 s, θ floor 0.1, r_max = 100 s⁻¹) need a versioned
+rerun before they are cited (SSOT §10.1). This release keeps the framework version number
+(1.2.0) even though SSOT §29.1 treats a change to the scientific contract as a major
+release. The API is unchanged; the change is to the defaults.
+
+### APGI v1.2 minimal core (default model form)
+- `core/ssot_core.py`: the canonical 15-step pipeline of SSOT §10 (Mathematical
+  Specification v1.2 §13), ported from apgi-lean `apgi_ref.core_step`. `APGIPipeline.step`
+  uses it when `model_form = "ssot_core"`, which is now the default. Any enabled extension
+  runs the v1.1 pipeline, labelled `model_form = "legacy_v1_1"` in the config and manifest
+  (72ad050).
+  - SSOT-P1: the drive is Π_rel·(|z| − m₀).
+  - SSOT-P2: the 5 s and 10 s reference windows exclude ε(t), and Π comes from Σ(t).
+  - SSOT-P3: exact leak, and S is signed.
+  - SSOT-P4: the decision uses the existing S, and δ_reset is applied once, inside EQ-ALLO-1.
+  - SSOT-P5: θ_eff is read-out only.
+  - SSOT-P6: the NE clamp applies to either sign of γ_NE.
+- Defaults (SSOT-P7, P8, P9): θ₀ = 0.35 AU, hazard sampling, β_DA = 0, γ_NE = 0, and
+  α_EMA derived from T_window. The manifest reports the operating point.
+- PD-LOOP-GAIN (B-12): C_down = 0.1/τ_Π and C_up = 0.05/τ_Π, so the loop gain is 0.02.
+- `tau_pi` is stated in seconds, and `validate_dt_stability` reads it from the config
+  (a9b2878).
+
+### Declared operating point OP-V12 (B-13)
+- Defaults τ_σ = 1/7.5 (γ_sig = 7.5) and r_max = 10 s⁻¹, replacing the placeholder
+  γ_sig = 2, r_max = 100 s⁻¹. The placeholder gave a soft floor of 0.33 and about 33
+  stimulus-free events per second.
+- `config.OPERATING_POINT_V12` adds θ₀ = 0.62 AU for runs reported as model predictions:
+  γ_sig·θ₀ = 4.65, floor 0.0095, stimulus-free hazard 0.095 s⁻¹ before noise. The canonical
+  default θ₀ = 0.35 AU is unchanged, and r_max stays a design value until it is fitted to
+  data (7ec6313).
+- Golden masters regenerated: prod 7 → 5 ignitions, staging 2 → 0, dev unchanged.
+
+### Stability (TC-13, SSOT-P11)
+- `ssot_core.step` computes into locals and commits only finite states. An overflow raises
+  `NonFiniteStateError` after the RNG state is restored, so a rejected step changes nothing
+  (e0e82cf).
+
+### Release metadata and SSOT references
+- Version 1.2.0 in `pyproject.toml`, `CITATION.cff`, `README.md` (BibTeX), `main.py` and the
+  compatibility and validation-profile docs. The `CITATION.cff` abstract now describes the
+  15-step v1.2 core and lists the extensions. It previously described an 18-step pipeline.
+- SSOT section citations in code and tests are renumbered to the v1.2 SSOT: §10 pipeline,
+  §10.1 prohibited shortcuts, §8.5 read-out rule, §11 configurations, §12.7 EQ-MS-4,
+  §14 NE row, §24 tests, §6 parameters.
+- Fallbacks for an absent config key now match the SSOT defaults: `ne_on_threshold`
+  defaults to True and `r_max` to 10 s⁻¹ in the legacy path. The NE-stability warning no
+  longer cites a stale section.
+
+### Infrastructure
+- PyTensor ≥ 2.37 scan API and UTF-8 file reads (F11, d153f6a); the lint & types CI gate
+  is restored (8d8e5bd).
+- `run_k7` records the git state before it writes outputs (F21, 5802bf2). The K7 gate table
+  is committed from a clean rerun (28de9af). K7 uses `models/reduced.py`, whose per-trial
+  constants OP-V12 does not change.
+
+
 ### SSOT alignment, legacy extension path (apgi-lean task 59b)
 
 Closes the open apgi-lean divergences SSOT-P10, SSOT-P12 and SSOT-P13. The
@@ -16,7 +83,7 @@ bit-identical).
 
 #### Fixed
 - SSOT-P13: `ne_on_threshold` now defaults to True, so γ_NE ≠ 0 applies both NE
-  pathways with one clamped g_NE (SSOT §11, EQ-THEFF-1). The config schema no
+  pathways with one clamped g_NE (SSOT §14, EQ-THEFF-1). The config schema no
   longer rejects both pathways together or γ_NE ≥ 0.1, and `gamma_ne` defaults to
   0 with no sign bound (R6); the clamp |γ_NE|·g_NE ≤ 0.5 stays in the pipeline.
 - SSOT-P12: hierarchical threshold coupling follows EQ-MS-4: the precision is

@@ -5,7 +5,7 @@
 | Status | **DRAFT — not approved.** Proposed by the implementation team; every decision below needs a named approver before it counts as a profile decision. |
 | Component | A04 `apgi-implementation` — reference numerical model (Software Validation Specification v1.2, §5.1) |
 | Governing document | APGI 1.2 Software Validation Specification (itself *Draft for approval*, AUD-GOV-01) |
-| Package version | `apgi` 1.1.0 (`pyproject.toml`) |
+| Package version | `apgi` 1.2.0 (`pyproject.toml`) |
 | Release owner | **TBD** — to be named (AUD-GOV-04) |
 | Scientific authority | **TBD** — owns S1-REG-01, S1-REG-04, K7 approvals |
 | Closes | Drafts AUD-PRO-004 / AUD-GOV-02; proposes scope for AUD-API-002, AUD-API-004, AUD-INT-004, AUD-CON-001, AUD-CON-002, AUD-ACQ-001, AUD-CLI-001, AUD-DAT-003, AUD-PRO-003 |

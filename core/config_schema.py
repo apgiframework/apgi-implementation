@@ -58,7 +58,7 @@ class APGIConfig(BaseModel):
     # NE double counting prevention
     ne_on_precision: bool = Field(default=True, description="NE modulates precision")
     ne_on_threshold: bool = Field(
-        default=True, description="NE modulates threshold (both pathways canonical, SSOT §11)"
+        default=True, description="NE modulates threshold (both pathways canonical, SSOT §14)"
     )
     gamma_ne: float = Field(
         default=0.0,
@@ -316,7 +316,7 @@ class APGIConfig(BaseModel):
             raise ValueError("pi_max must be greater than pi_min")
         return v
 
-    # NE pathways (SSOT §11, EQ-THEFF-1, EQ-NE-1; SSOT-P13): both pathways are
+    # NE pathways (SSOT §14, EQ-THEFF-1, EQ-NE-1; SSOT-P13): both pathways are
     # canonical and share one clamped g_NE, so the schema accepts
     # ne_on_precision and ne_on_threshold together. The former validators
     # rejected that combination and any γ_NE ≥ 0.1 with the threshold pathway;

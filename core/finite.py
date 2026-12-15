@@ -37,7 +37,7 @@ class NonFiniteInputError(ValueError):
 class NonFiniteStateError(OverflowError):
     """A model step would leave a non-finite state (overflow) from finite inputs.
 
-    SSOT §23 TC-13: overflow has defined handling. The step that raises this is
+    SSOT §24 TC-13: overflow has defined handling. The step that raises this is
     rejected atomically: no state, statistics, RNG or history changes. It subclasses
     :class:`OverflowError`, so existing ``except OverflowError`` handlers keep working.
     """

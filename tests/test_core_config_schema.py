@@ -70,7 +70,7 @@ class TestAPGIConfigDefaults:
         """Should have correct default NE settings."""
         config = APGIConfig()
         assert config.ne_on_precision is True
-        assert config.ne_on_threshold is True  # SSOT §11: both pathways (SSOT-P13)
+        assert config.ne_on_threshold is True  # SSOT §14: both pathways (SSOT-P13)
         assert config.gamma_ne == 0.0  # R6: no default sign
         assert not hasattr(config, "kappa")  # bare κ is reserved for ATP/bit
 
@@ -507,7 +507,7 @@ class TestAPGIConfigModelValidators:
     """Tests for APGIConfig model-level validators."""
 
     def test_both_ne_pathways_are_accepted(self):
-        """SSOT §11 / EQ-THEFF-1 (SSOT-P13): both NE pathways share one clamped g_NE,
+        """SSOT §14 / EQ-THEFF-1 (SSOT-P13): both NE pathways share one clamped g_NE,
         so the schema accepts them together, and the shipped default enables both."""
         cfg = APGIConfig(ne_on_precision=True, ne_on_threshold=True, gamma_ne=0.01, kappa=0.15)
         assert cfg.ne_on_precision and cfg.ne_on_threshold

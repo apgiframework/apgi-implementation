@@ -188,7 +188,7 @@ class APGIPipeline:
         pathway is active; with ne_on_threshold=False, g_NE scales precision
         only and no instability can arise from this product.
         """
-        if not self.config.get("ne_on_threshold", False):
+        if not self.config.get("ne_on_threshold", True):
             return
         gamma_ne = float(self.config.get("gamma_ne") or 0.0)
         g_ne = float(self.config.get("g_ne", 1.0))
@@ -220,16 +220,18 @@ class APGIPipeline:
         for an artifact whose outputs back published figures. Choosing the
         remedy is the caller's decision; naming it precisely is ours.
         """
-        if not self.config.get("ne_on_threshold", False):
+        if not self.config.get("ne_on_threshold", True):
             return
-        gamma_ne = float(self.config.get("gamma_ne", 0.1))
+        gamma_ne = float(self.config.get("gamma_ne") or 0.0)  # R6: default 0
+        if gamma_ne < 0.1:
+            return
         exponent = decay_exponent(self.config)  # γ_θ·dt = dt/τ_θ
-        if gamma_ne >= 0.1 and exponent <= 0.15:
+        if exponent <= 0.15:
             msg = (
                 f"ne_on_threshold=True with gamma_ne={gamma_ne} and per-step decay "
                 f"exponent dt/tau_theta={exponent:.4g} risks threshold instability: "
                 "multiplicative NE gain can raise θ faster than the decay relaxes it. "
-                "Prefer gamma_ne <= 0.01 or a faster decay (§4.4). Not auto-corrected — "
+                "Prefer a smaller |gamma_ne| or a faster decay. Not auto-corrected — "
                 "the configuration you pass is the configuration that runs."
             )
             self._validation_warnings.append(msg)
@@ -645,7 +647,7 @@ class APGIPipeline:
         # Multiscale signal tracking for spectral validation
         self.multiscale_signal_history: list[float] = []
         self.per_level_history: list[list[float]] = []
-        # Model form (SSOT §9). "ssot_core" is CFG-CORE / CFG-CORE-R: the canonical 15-step
+        # Model form (SSOT §11). "ssot_core" is CFG-CORE / CFG-CORE-R: the canonical 15-step
         # pipeline in core/ssot_core.py. Any enabled extension module runs on the v1.1
         # pipeline ("legacy_v1_1"), which is labelled as such and is not the minimal core.
         self.model_form = self.config.get("model_form", "ssot_core")
@@ -702,7 +704,7 @@ class APGIPipeline:
         x_i = require_finite_scalar("x_i", x_i)
         x_hat_e = require_optional_finite_scalar("x_hat_e", x_hat_e)
         x_hat_i = require_optional_finite_scalar("x_hat_i", x_hat_i)
-        # APGI v1.2 minimal core (SSOT §8): the default model form. Extensions run on the
+        # APGI v1.2 minimal core (SSOT §10): the default model form. Extensions run on the
         # v1.1 pipeline below, labelled model_form="legacy_v1_1" in the config and manifest.
         if self.model_form == "ssot_core":
             return _ssot_core.step(self, x_e, x_i, x_hat_e, x_hat_i)
@@ -984,7 +986,7 @@ class APGIPipeline:
         # When resonance is active it handles phases/thresholds only — S is always
         # accumulated via the ODE so that ignition dynamics are parameter-independent.
         #
-        # SSOT-P10 (a), SSOT §8 shortcuts / EQ-PREC-ODE-1: when the hierarchical
+        # SSOT-P10 (a), SSOT §10.1 shortcuts / EQ-PREC-ODE-1: when the hierarchical
         # precision ODE is on, its precisions are the only precisions in the
         # simulation. S is then driven by the multiscale S_inst = Σ_l w_l·Π_l·φ(ε_l)·Γ_l
         # built from the ODE precisions, and the precision-coupled noise uses the
@@ -1103,7 +1105,7 @@ class APGIPipeline:
         # δ·B(t-1) into its drift term, so step 9's discrete boost knows to
         # stand down and avoid double-applying the same refractory term.
         ode_drift_owns_refractory = False
-        # TC-11 read-out rule (SSOT §8, EQ-THEFF-1; SSOT-P12): the carried
+        # TC-11 read-out rule (SSOT §8.5, EQ-THEFF-1; SSOT-P12): the carried
         # allostatic threshold θ(t+1) and the decision threshold θ_eff differ.
         # NE, 5-HT, circadian and hierarchical (EQ-MS-4) modulation shape only
         # θ_eff; none is written back into θ, so no factor compounds across
@@ -1136,7 +1138,7 @@ class APGIPipeline:
             p_ignite = compute_ignition_probability(self.S, theta_next, self.config["ignite_tau"])
             if self.config["stochastic_ignition"]:
                 B_t = sample_ignition_state(
-                    p_ignite, rng=self.rng, dt=dt, r_max=float(self.config.get("r_max", 100.0))
+                    p_ignite, rng=self.rng, dt=dt, r_max=float(self.config.get("r_max", 10.0))
                 )
             else:
                 B_t = int(detect_ignition_event(self.S, theta_next))
@@ -1201,9 +1203,11 @@ class APGIPipeline:
             theta_carried = theta_next
             # 7c) Step 13 — NE multiplicative threshold modulation (§4.4).
             # g_NE has already been clamped so that γ_NE·g_NE ≤ 0.5.
-            if self.config.get("ne_on_threshold", False):
+            if self.config.get("ne_on_threshold", True):
                 theta_next = apply_ne_threshold_modulation(
-                    theta_next, self.config["g_ne"], self.config["gamma_ne"]
+                    theta_next,
+                    float(self.config.get("g_ne", 1.0)),
+                    float(self.config.get("gamma_ne") or 0.0),  # R6: default 0 → factor 1
                 )
             # 7e) Serotonergic threshold offset: θ_eff = θ + β_5HT (spec §8.4)
             # 5-HT encodes patience/uncertainty-tolerance; β_5HT > 0 raises ignition bar.
@@ -1310,7 +1314,7 @@ class APGIPipeline:
             p_ignite = compute_ignition_probability(self.S, theta_next, self.config["ignite_tau"])
             if self.config["stochastic_ignition"]:
                 B_t = sample_ignition_state(
-                    p_ignite, rng=self.rng, dt=dt, r_max=float(self.config.get("r_max", 100.0))
+                    p_ignite, rng=self.rng, dt=dt, r_max=float(self.config.get("r_max", 10.0))
                 )
             else:
                 B_t = int(detect_ignition_event(self.S, theta_next))
