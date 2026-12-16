@@ -9,10 +9,10 @@
   },
   "prod": {
     "config": "configs/prod.toml",
-    "digest": "f9be745b2c0cd2bfcb502ef02922052fc76b6cef3878e27b85822cd1cf9cefa8",
-    "final_S": 0.102485947,
-    "final_theta": 2.225173689,
-    "ignition_count": 5.0,
+    "digest": "53ab24d7150c6e1a03fc7f6d032d8ed4164d08169e62d29ef561fd49fd819419",
+    "final_S": 0.132705682,
+    "final_theta": 1.571846457,
+    "ignition_count": 3.0,
     "steps": 200
   },
   "staging": {

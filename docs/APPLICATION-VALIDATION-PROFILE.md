@@ -26,7 +26,7 @@ data on behalf of anyone.
 | Platforms | Linux x86-64, Python 3.10–3.13 | CI matrix. macOS ARM64 is **not** yet evidenced (AUD-REP-002). |
 | Interfaces | Python library API (`docs/API-REFERENCE.md`); numerical CLI `apgi` | No HTTP API. |
 | Exchanged payloads | `CanonicalOutputs.exchange_payload()` (schema v2, carries schema/protocol/producer versions) | Canonical apgi-api schemas not yet pinned (AUD-INT-001). |
-| Protocol definitions | Loaded **only** through `runtime.protocol_lock.verify_protocol_bundle` | The approved Protocol v1.2 bundle (protocol_0 … protocol_7) and its lock are not in this repository (AUD-PRO-001). Until they are supplied, the supported protocol set is **empty** and every run is labelled exploratory. `adapters.version_adapter.SPEC_VERSION = 1.1.0` is a config-schema version, not a Protocol v1.2 support declaration. |
+| Protocol definitions | Loaded **only** through `runtime.protocol_lock.verify_protocol_bundle` | The approved Protocol v1.2 bundle (protocol_0 … protocol_7) and its lock are not in this repository (AUD-PRO-001). Until they are supplied, the supported protocol set is **empty** and every run is labelled exploratory. `adapters.version_adapter.SPEC_VERSION = 1.2.0` is a config-schema version, not a Protocol v1.2 support declaration. |
 | Reference model | `apgi_reduced` 1.0.0 (sole numerical authority, D14 — decision closure pending S1-DEC-06) | Other variants are exploratory/extension/comparison/benchmark. |
 | Data classes | (a) synthetic/simulated series; (b) de-identified research recordings supplied by the caller (EEG `.npy/.npz` or MNE formats, behavioural CSV/JSON/HDF5) | See §4. |
 

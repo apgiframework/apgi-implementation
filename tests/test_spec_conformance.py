@@ -7,10 +7,11 @@ validation, the absent NE clamp, the rectified psi channel, and Pi_min set an
 order of magnitude below the spec floor). High coverage with weak oracles finds
 crashes, not wrong answers; these tests encode the spec itself as the oracle.
 
-Sources:
-  * MathSpec  — APGI Mathematical Specification v1.0
-  * DynForm   — APGI Framework Multi-Scale Dynamical Formulation v1.0
-  * NotApp    — APGI Notation Appendix v1.0
+Sources (APGI v1.2; the APGI Single Source of Truth governs where they differ):
+  * MathSpec  — APGI Mathematical Specification v1.2
+  * DynForm   — APGI Framework Multi-Scale Dynamical Formulation v1.2
+  * NotApp    — APGI Notation Appendix v1.2
+Page and section locators in the tests below were taken from the v1.0 editions.
 """
 
 from __future__ import annotations

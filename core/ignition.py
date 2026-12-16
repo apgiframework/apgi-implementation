@@ -40,7 +40,7 @@ def sample_ignition_state(
 ) -> int:
     """Sample the ignition indicator B(t) ∈ {0, 1}.
 
-    With ``dt`` and ``r_max`` (the release v1.1 canonical form), B ~
+    With ``dt`` and ``r_max`` (canonical since release v1.1; EQ-HAZARD-1 in APGI v1.2), B ~
     Bernoulli(1 − exp(−r_max·Bₜ·dt)), which is dt-invariant. Without them the
     legacy per-step Bernoulli(Bₜ) is used; it is not dt-invariant (Math Spec
     p22) and emits an :class:`APGIDeprecationWarning`.

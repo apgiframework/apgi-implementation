@@ -315,3 +315,19 @@ class TestRunManifest:
         m["reproducible"] = True
         m["reproducibility_blockers"] = []
         assert any("gate table path" in p for p in verify_manifest(m))
+
+
+def test_config_migration_1_1_to_1_2_drops_delta_reset():
+    """Config schema 1.2.0 removes DELTA_RESET; delta stays the δ_reset in effect."""
+    import warnings as _w
+
+    from adapters.version_adapter import SPEC_VERSION, migrate
+
+    assert SPEC_VERSION == "1.2.0"
+    same = migrate({"delta": 0.5, "DELTA_RESET": 0.5}, "1.1.0", "1.2.0")
+    assert same == {"delta": 0.5}
+    with _w.catch_warnings(record=True) as rec:
+        _w.simplefilter("always")
+        diff = migrate({"delta": 0.0, "DELTA_RESET": 0.5}, "1.1.0", "1.2.0")
+    assert diff == {"delta": 0.0}
+    assert any("DELTA_RESET" in str(r.message) for r in rec)

@@ -34,7 +34,7 @@ __all__ = [
 ]
 
 #: Specification / package release the canonical names belong to.
-SPEC_VERSION = "1.1.0"
+SPEC_VERSION = "1.2.0"
 
 
 @dataclass(frozen=True)
@@ -162,3 +162,29 @@ def migrate(doc: Mapping[str, Any], from_version: str, to_version: str) -> dict[
         version = step[1]
         seen.add(version)
     return current
+
+
+def _config_1_1_to_1_2(doc: dict[str, Any]) -> dict[str, Any]:
+    """Config schema 1.1.0 -> 1.2.0.
+
+    1.2.0 removes ``DELTA_RESET``. Its ``or 0.5`` fallback made δ_reset = 0
+    unreachable, and the pipeline never read it: the per-event threshold increment
+    is ``delta`` (EQ-ALLO-1, SSOT-P10). A ``DELTA_RESET`` that disagrees with
+    ``delta`` is reported, never copied over, because copying it would change the run.
+    The default ``model_form`` of 1.2.0 is ``"ssot_core"``; a document without the key
+    gets that default when it is loaded, so the migration does not add it.
+    """
+    out = dict(doc)
+    if "DELTA_RESET" in out:
+        legacy = out.pop("DELTA_RESET")
+        if "delta" in out and legacy != out["delta"]:
+            warnings.warn(
+                f"config key 'DELTA_RESET'={legacy!r} was removed in 1.2.0 and is ignored; "
+                f"the δ_reset in effect is 'delta'={out['delta']!r}.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+    return out
+
+
+register_migration("1.1.0", "1.2.0", _config_1_1_to_1_2)

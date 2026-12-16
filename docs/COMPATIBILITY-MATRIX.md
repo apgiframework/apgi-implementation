@@ -11,7 +11,7 @@ different number in each is expected, not an error. Only combinations marked
 | Domain | Current value | Where defined | Semantic-change rule (proposed) |
 |---|---|---|---|
 | Package (`apgi`) | 1.2.0 | `pyproject.toml` | SemVer: major = incompatible API/numerics, minor = additive, patch = fixes with identical reference outputs |
-| Config schema / version adapter | 1.1.0 | `adapters/version_adapter.py` `SPEC_VERSION` | Bumped when config keys are renamed/removed (migrations required) |
+| Config schema / version adapter | 1.2.0 | `adapters/version_adapter.py` `SPEC_VERSION` | Bumped when config keys are renamed/removed (migrations required) |
 | Reference model `apgi_reduced` | 1.0.0 | `models/reduced.py` | Any change to reference outputs ⇒ major; checkpoints/records from another version are refused (AUD-DEF-05) |
 | Canonical output schema | 2 | `adapters/canonical_outputs.py` | Bumped to 2 by adding `protocol_version` + `producer` (APGI-INT-001) |
 | Run manifest schema | 1 | `runtime/run_manifest.py` | — |

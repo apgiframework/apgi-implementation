@@ -34,7 +34,7 @@ references:
   - type: article
     title: "APGI Framework Multi-Scale Dynamical Formulation"
     year: 2026
-    notes: "Companion specification, version 1.0 (2026-07-28)."
+    notes: "Companion specification, version 1.2 (APGI v1.2 release)."
     authors:
       - family-names: Pesochin
         given-names: Dimitry
@@ -42,7 +42,7 @@ references:
   - type: article
     title: "APGI Mathematical Specification"
     year: 2026
-    notes: "Companion specification, version 1.0 (2026-07-29)."
+    notes: "Companion specification, version 1.2 (2026-12-09)."
     authors:
       - family-names: Pesochin
         given-names: Dimitry
@@ -50,7 +50,15 @@ references:
   - type: article
     title: "APGI Notation Appendix"
     year: 2026
-    notes: "Canonical notation and parameter ranges, version 1.0 (2026-07-28)."
+    notes: "Canonical notation and parameter ranges, version 1.2 (APGI v1.2 release; generated from the apgi-lean registry)."
+    authors:
+      - family-names: Pesochin
+        given-names: Dimitry
+        orcid: "https://orcid.org/0009-0005-0328-2896"
+  - type: report
+    title: "APGI Single Source of Truth (Master Technical Reference)"
+    year: 2026
+    notes: "Framework version APGI v1.2 (2026-12-09); the specification this release implements."
     authors:
       - family-names: Pesochin
         given-names: Dimitry

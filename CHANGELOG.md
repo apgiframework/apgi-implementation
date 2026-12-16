@@ -71,6 +71,17 @@ release. The API is unchanged; the change is to the defaults.
   `ignite_tau`, `lam`, `tau_s` and `eta` use the v1.2 values. `docs/API-REFERENCE.md` lists
   the v1.2 core defaults in place of the v1.0 dictionary.
 
+### Publication configuration and config schema
+- `configs/prod.toml` runs at the declared operating point OP-V12 (θ₀ = 0.62 AU, γ_sig = 7.5,
+  r_max = 10 s⁻¹; SSOT §9.3, B-13), the same values as `config.OPERATING_POINT_V12`. It had
+  τ_σ = 0.5 (γ_sig = 2), which at θ₀ = 0.35 gave a soft floor of 0.33 and about 3.3
+  stimulus-free events per second. Golden master `prod`: ignitions 5 → 3, final S
+  0.102485947 → 0.132705682, final θ 2.225173689 → 1.571846457. dev and staging unchanged.
+- Config schema version (`adapters.version_adapter.SPEC_VERSION`) 1.1.0 → 1.2.0. A registered
+  1.1.0 → 1.2.0 migration drops the removed `DELTA_RESET` key and warns when it disagreed
+  with `delta`, the δ_reset in effect.
+- `CITATION.cff` cites the v1.2 companion specifications and the APGI Single Source of Truth.
+
 ### Infrastructure
 - PyTensor ≥ 2.37 scan API and UTF-8 file reads (F11, d153f6a); the lint & types CI gate
   is restored (8d8e5bd).

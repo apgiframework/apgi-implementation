@@ -11,13 +11,21 @@ seed = 20260729
 # plausible-looking but non-conformant result.
 strict = true
 
-# --- Canonical core parameters (Notation Appendix, Canonical Parameters) ---
-theta_0 = 0.35      # canonical [0.25, 0.85] AU
-theta_base = 0.35
-pi_min = 0.1        # MathSpec §2 precision clamp
+# --- Declared v1.2 operating point OP-V12 (SSOT §9.3, B-13) ---
+# Runs reported as model predictions use OP-V12 or a fitted point. With
+# gamma_sig = 7.5 and theta_0 = 0.62 AU: gamma_sig*theta_0 = 4.65, soft floor
+# sigma(-4.65) = 0.0095, stimulus-free hazard 0.095 /s before noise. The
+# canonical default theta_0 = 0.35 AU (config.CONFIG) is unchanged; r_max is a
+# design value until it is fitted to data. Same values as config.OPERATING_POINT_V12.
+theta_0 = 0.62      # OP-V12; inside the theta_0 band [0.25, 0.85] AU
+theta_base = 0.62
+tau_sigma = 0.13333333333333333  # = 1/7.5, gamma_sig = 7.5 (waking band [2, 7.5])
+ignite_tau = 0.13333333333333333
+r_max = 10.0        # s^-1, design value (OP-V12)
+
+# --- Precision clamp (SSOT §6.1) ---
+pi_min = 0.1
 pi_max = 10.0
-tau_sigma = 0.5     # gamma_sig = 1/tau_sigma = 2.0, canonical [2, 7.5]
-ignite_tau = 0.5
 beta_sm = 0.3       # canonical [0.1, 1.2], waking sub-band [0.3, 0.8]
 
 # --- Integration (MathSpec §7.4: dt <= min(tau)/10) ---

@@ -23,7 +23,7 @@ you a run you did not configure.
 | --- | --- |
 | `dev.toml` | Fast iteration. Deterministic threshold crossing, 100k-sample history (~11 MB). |
 | `staging.toml` | Full feature surface enabled, to exercise every code path before release. |
-| `prod.toml` | Publication runs. Fixed seed, strict validation, canonical parameters only. |
+| `prod.toml` | Publication runs. Fixed seed, strict validation, the declared v1.2 operating point OP-V12 (θ₀ = 0.62 AU, γ_sig = 7.5, r_max = 10 s⁻¹; SSOT §9.3). |
 
 ## Publication runs
 
