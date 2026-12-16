@@ -1,6 +1,12 @@
 """Quick Maturity Assessment Demo - Simplified Version
-Demonstrates the maturity assessment system with synthetic data
-that exhibits expected 1/f characteristics.
+Demonstrates the maturity assessment system with synthetic data.
+
+Demo 1 is a positive control for spectral extraction: synthetic pink noise must be
+recognised as 1/f. Demo 2 is a negative control for the hierarchical assessment: its
+four levels are independent AR(1) processes with identical, uncoupled thresholds and
+phases, so there is no phase-amplitude coupling, threshold cascade or cross-level
+coherence to find. A low score there is the correct verdict. Demo 3 compares noise
+colours.
 """
 
 import sys
@@ -65,9 +71,9 @@ def demo_spectral_extraction():
 
 
 def demo_hierarchical_assessment():
-    """Demonstrate hierarchical assessment."""
+    """Negative control: an uncoupled hierarchy must score low."""
     print("\n" + "=" * 80)
-    print("DEMO 2: HIERARCHICAL ASSESSMENT")
+    print("DEMO 2: HIERARCHICAL ASSESSMENT (negative control: uncoupled levels)")
     print("=" * 80)
     # Generate hierarchical signals
     n_levels = 4
@@ -93,8 +99,15 @@ def demo_hierarchical_assessment():
         fs=1.0,
     )
     print_maturity_assessment(score)
-    print(f"\n✅ Overall Maturity: {score.overall_score:.1f}/100")
-    print(f"✅ Rating: {get_maturity_rating(score.overall_score)}")
+    print(f"\nOverall Maturity: {score.overall_score:.1f}/100")
+    print(f"Rating: {get_maturity_rating(score.overall_score)}")
+    # The levels share no coupling, so the assessor should rate them below 50.
+    rejected = score.overall_score < 50.0
+    print(
+        f"{'✅' if rejected else '❌'} Negative control: uncoupled hierarchy rated "
+        f"{'below' if rejected else 'at or above'} 50/100 "
+        f"({'assessor discriminates' if rejected else 'assessor too lenient'})"
+    )
 
 
 def demo_configuration_comparison():
@@ -104,10 +117,11 @@ def demo_configuration_comparison():
     print("=" * 80)
     print("\nComparing spectral characteristics of different noise types...\n")
     # Test different noise types
+    rng = np.random.default_rng(7)  # reproducible output
     noise_types = [
         ("Pink Noise (1/f)", generate_pink_noise(5000)),
-        ("White Noise", np.random.randn(5000)),
-        ("Brown Noise", np.cumsum(np.random.randn(5000)) * 0.01),
+        ("White Noise", rng.standard_normal(5000)),
+        ("Brown Noise", np.cumsum(rng.standard_normal(5000)) * 0.01),
     ]
     for name, sig in noise_types:
         try:

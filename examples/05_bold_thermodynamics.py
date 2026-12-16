@@ -111,7 +111,6 @@ def main() -> None:
         "landauer_cost": [],
         "info_bits": [],
         "metabolic_cost": [],
-        "efficiency": [],
     }
     for t in range(n_steps):
         # Create input signals
@@ -119,50 +118,35 @@ def main() -> None:
         x_i = 0.2 + 0.1 * np.cos(2 * np.pi * t / 100)
         # Execute step
         result = pipeline.step(x_e=x_e, x_hat_e=0.3, x_i=x_i, x_hat_i=0.1)
-        # Record data
-        S = result["S"]
-        thermodynamic_data["S"].append(S)
+        thermodynamic_data["S"].append(result["S"])
         if "C_landauer" in result:
             thermodynamic_data["landauer_cost"].append(result["C_landauer"])
             thermodynamic_data["info_bits"].append(result.get("bits_erased", 0.0))
             thermodynamic_data["metabolic_cost"].append(result["C"])
-            if result["C_landauer"] > 0:
-                # Compute the BOLD-calibration efficiency: what fraction of E_min does
-                # the BOLD-enforced step cost represent?
-                # NOTE: C_landauer uses log2(S/eps) bits, while BOLD energy corresponds
-                # to ~0.9 bits at R_L resolution.  These differ by ~29×, so this ratio
-                # will always be << 1 and should NOT be read as a Landauer violation.
-                # The correct constraint check (Part 3 above) already confirms compliance.
-                SCALE_FACTOR = 1e20  # AU → J (matches compute_metabolic_cost_realistic)
-                C_joules = result["C"] / SCALE_FACTOR
-                ratio = C_joules / result["C_landauer"]
-                thermodynamic_data["efficiency"].append(ratio)
-            else:
-                thermodynamic_data["efficiency"].append(0.0)
-    # Analyze results
-    SCALE_FACTOR = 1e20  # AU → J (matches threshold.py compute_metabolic_cost_realistic)
+    # Analyze results.
+    # C_landauer is in joules: E = R_L · N_erase · k_B·T·ln 2 with the calibrated R_L.
+    # That is the Joule-valued energy the Landauer bound applies to (EQ-BR-3, SSOT §15).
+    # The metabolic cost C(t) is in AU; no AU → J bridge is calibrated (κ: none adopted),
+    # so C(t) is reported but never compared with a value in joules.
     if thermodynamic_data["landauer_cost"]:
-        avg_cost = np.mean(thermodynamic_data["landauer_cost"])
-        avg_bits = np.mean(thermodynamic_data["info_bits"])
-        # np.mean of an empty list warns ("Mean of empty slice") and returns
-        # NaN. A run where every efficiency is zero is a legitimate outcome
-        # (no ignitions), so report it as such rather than as NaN.
-        positive_ratios = [e for e in thermodynamic_data["efficiency"] if e > 0]
-        avg_ratio = float(np.mean(positive_ratios)) if positive_ratios else 0.0
+        total_energy_j = float(np.sum(thermodynamic_data["landauer_cost"]))
+        total_bits = float(np.sum(thermodynamic_data["info_bits"]))
+        e_l = summary["landauer_energy_per_bit_j"]
         print("\nResults:")
-        print(f"  Average Landauer cost (R_L × log2(S/eps) × kT ln2): {avg_cost:.2e} J")
-        print(f"  Average bits erased (log2(S/eps)):           {avg_bits:.1f}")
-        print(f"  BOLD energy / Landauer cost ratio: {avg_ratio:.3f}×")
-        print("  (Ratio < 1 is expected: BOLD 2% = ~0.9 bits vs log2(S/eps) ≈ 27 bits)")
-        print("  See Part 3 for the correct Landauer constraint check (ratio=1020×)")
-        # Validate overall: convert AU → J for the energy sum
-        total_energy_au = np.sum(thermodynamic_data["metabolic_cost"])
-        total_bits = np.sum(thermodynamic_data["info_bits"])
-        total_energy_j = total_energy_au / SCALE_FACTOR
+        print(f"  Average energy (R_L × N_erase × k_B·T·ln 2): {total_energy_j / n_steps:.2e} J")
+        print(f"  Average bits erased (log2(S/eps)):           {total_bits / n_steps:.1f}")
+        print(
+            f"  Average metabolic cost C (AU, not comparable with J): "
+            f"{np.mean(thermodynamic_data['metabolic_cost']):.4f}"
+        )
         overall_validation = validate_energy_against_landauer(total_energy_j, total_bits)
-        print("\nOverall Validation:")
+        r_l_recovered = total_energy_j / (total_bits * e_l) if total_bits > 0 else float("nan")
+        print("\nOverall Validation (R_L = E / E_min ≥ 1; consistency check, not a falsifier):")
         print(f"  Total energy: {total_energy_j:.2e} J")
         print(f"  Total bits: {total_bits:.1f}")
+        print(
+            f"  R_L recovered from the run: {r_l_recovered:.1f} (configured: {config['r_l']:.1f})"
+        )
         print(f"  Validation: {overall_validation['message']}")
     print("\n" + "=" * 60)
     print("Summary:")

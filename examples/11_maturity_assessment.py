@@ -63,6 +63,7 @@ def run_hierarchical_simulation_for_assessment(
     config["kappa_down"] = 0.15  # Top-down PAC coupling
     config["kappa_phase"] = 0.15  # Phase modulation strength
     # Create pipeline
+    config["seed"] = 42  # seed the pipeline too, so ignition draws and scores are reproducible
     pipeline = APGIPipeline(config)
     # Generate synthetic prediction errors
     rng = np.random.default_rng(42)
@@ -276,6 +277,7 @@ def compare_configurations() -> None:
         # Enable cascade for all modes
         config["kappa_up"] = CONFIG.get("KAPPA_UP", 0.1)
         config["kappa_down"] = CONFIG.get("KAPPA_DOWN", 0.1)
+        config["seed"] = 42
         pipeline = APGIPipeline(config)
         # Quick simulation
         rng = np.random.default_rng(42)

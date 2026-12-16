@@ -228,7 +228,15 @@ See `docs/ENGINE.md` for the item-by-item map.
   read from `history`, which never held them, so nothing was printed.
 - `examples/11_maturity_assessment.py`: a correlation that cannot be computed because a
   level's θ is constant is now explained, and the misleading "threshold dynamics
-  disabled" comment is corrected.
+  disabled" comment is corrected. Its pipeline is now seeded (`seed = 42`), so the
+  reported maturity scores are reproducible.
+- `examples/05_bold_thermodynamics.py`: the overall Landauer check now uses the
+  Joule-valued energy `C_landauer` (R_L · N_erase · k_B·T·ln 2). Before, it divided the AU
+  cost C by 1e20, called the result joules, and reported a spurious violation. The
+  calibrated R_L is recovered from the run.
+- `examples/12_maturity_demo.py`: demo 2 is labelled as what it is, a negative control
+  (independent, uncoupled levels), and checks that the assessor rates it below 50. Demo 3
+  is seeded.
 
 ## [1.1.0] - 2026-10-17
 

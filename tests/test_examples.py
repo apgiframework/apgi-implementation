@@ -221,6 +221,20 @@ def test_example_05_bold_thermodynamics():
     assert "Summary" in out
 
 
+def test_example_05_overall_landauer_check_uses_joules():
+    """Part 4 tests the Joule-valued energy R_L·N·k_B·T·ln2, so R_L ≥ 1 is satisfied
+    and the recovered R_L equals the calibrated one (no AU/1e20 'joules')."""
+    mod = _load("05_bold_thermodynamics.py")
+    _, out = _run(mod.main)
+    overall = out.split("Overall Validation")[1]
+    assert "Constraint satisfied" in overall
+    assert "violated" not in overall
+    line = next(ln for ln in overall.splitlines() if "R_L recovered" in ln)
+    recovered = float(line.split(":")[1].split("(")[0])
+    configured = float(line.split("configured:")[1].strip(" )"))
+    assert abs(recovered - configured) <= 0.05 * configured
+
+
 def test_example_05_as_main():
     """Cover `if __name__ == '__main__': main()` (line 212)."""
     out = _run_as_main("05_bold_thermodynamics.py")
