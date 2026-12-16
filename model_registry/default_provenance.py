@@ -103,7 +103,13 @@ REDUCED_DEFAULTS: tuple[DefaultProvenance, ...] = (
         "per-trial threshold decay exponent γ_θ·Δt (formerly KAPPA), frozen pre-0.3.0 value",
     ),
     _r("DELTA", 0.5, "assumed", "refractory boost δ, config.CONFIG['delta']"),
-    _r("TAU_SIGMA", 0.5, "assumed", "ignition sigmoid temperature, config.CONFIG['ignite_tau']"),
+    _r(
+        "TAU_SIGMA",
+        0.5,
+        "assumed",
+        "per-trial ignition sigmoid temperature of models/reduced.py (author decision "
+        "2026-11-25); not the pipeline τ_σ, which is 1/7.5 at OP-V12",
+    ),
     _r("GAMMA_PHI", 2.0, "assumed", "φ-transform steepness, config.CONFIG['gamma_plus']"),
 )
 
@@ -112,7 +118,7 @@ REDUCED_DEFAULTS: tuple[DefaultProvenance, ...] = (
 _CONFIG_REVIEWED: dict[str, tuple[str, str]] = {
     "lam": (
         "analytically_derived",
-        "λ = 1 − exp(−dt/τ_S) for dt=0.5, τ_S=5.0 (config.py comment, MathSpec §3)",
+        "λ = 1 − exp(−dt/τ_S) for dt=0.01, τ_S=0.3 (config.py, EQ-LEAK-1)",
     ),
     "k_boltzmann": ("assumed", "CODATA exact SI value of k_B (J/K)"),
     "T_env": ("assumed", "nominal human body temperature 310 K"),

@@ -666,7 +666,7 @@ class ParameterIdentifiabilityAnalyzer:
         # automatic differentiation
         n = len(B_history)
         # Parameters of interest
-        tau_sigma = params.get("ignite_tau", 0.5)
+        tau_sigma = params.get("ignite_tau", 1.0 / 7.5)
         # Compute numerical gradients
         eps = 1e-6
         # Gradient w.r.t. lam
@@ -739,11 +739,11 @@ class ParameterIdentifiabilityAnalyzer:
         Returns:
             Dictionary with constraint check results
         """
-        lam = config.get("lam", 0.2)
-        tau_s = config.get("tau_s", 5.0)
-        eta = config.get("eta", 0.1)
+        lam = config.get("lam", 0.0327838995179941)
+        tau_s = config.get("tau_s", 0.3)
+        eta = config.get("eta", 0.002)
         delta = config.get("delta", 0.5)
-        tau_sigma = config.get("ignite_tau", 0.5)
+        tau_sigma = config.get("ignite_tau", 1.0 / 7.5)
         # Constraint 1: lam and tau_s distinct
         # lam ≈ dt/tau_s, so they should be different scales
         constraint1 = abs(lam - 1.0 / tau_s) > 0.01

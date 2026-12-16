@@ -741,60 +741,40 @@ def validate_config(config: dict) -> None:
 ---
 ## Configuration
 ### `CONFIG`
-Default configuration dictionary.
+Default configuration dictionary (`config.py`). The excerpt below lists the APGI v1.2
+minimal-core defaults (SSOT §6, §10); `config.py` is authoritative and also holds the
+extension keys. Times are in seconds.
 ```python
 CONFIG = {
-    # Signal preprocessing (§1)
-    "tau_s": 5.0,  # Signal timescale (ms)
-    "tau_pi": 1000.0,  # Precision timescale (ms)
-    "tau_theta": 1000.0,  # Threshold timescale (ms)
-    "eps_stab": 1e-8,  # Stability constant
-    # Precision system (§2)
-    "pi_min": 0.01,  # Minimum precision
-    "pi_max": 100.0,  # Maximum precision
-    "ne_on_precision": False,  # NE modulates precision
-    "ne_on_threshold": True,  # NE modulates threshold
-    # Signal accumulation (§3)
-    "lam": 0.2,  # Integration rate
-    "use_log_compression": False,  # Log-compress signal
-    # Threshold dynamics (§4)
-    "c1": 0.2,  # Signal cost coefficient
-    "c2": 0.1,  # Ignition cost coefficient
-    "eta": 0.1,  # Learning rate
-    "delta_reset": 0.5,  # Refractory boost
-    "kappa": 0.15,  # Decay rate
-    "theta_base": 0.5,  # Baseline threshold
-    # Ignition mechanism (§5)
-    "ignite_tau": 0.5,  # Sigmoid temperature
-    "use_soft_ignition": False,  # Soft vs hard ignition
-    # Post-ignition reset (§6)
-    "reset_factor": 0.5,  # Signal reset factor
-    # Continuous-time SDE (§7)
-    "dt": 1.0,  # Time step (ms)
-    "sigma_s": 0.1,  # Signal noise amplitude
-    # Hierarchical architecture (§8)
-    "use_hierarchy": False,  # Enable hierarchical system
-    "n_levels": 5,  # Number of hierarchical levels
-    "timescale_k": 1.6,  # Timescale ratio
-    # Oscillatory coupling (§9)
-    "use_kuramoto": False,  # Enable Kuramoto oscillators
-    "kuramoto_tau_xi": 1.0,  # OU noise timescale
-    "kuramoto_sigma_xi": 0.1,  # OU noise amplitude
-    # Reservoir layer (§10)
-    "use_reservoir": False,  # Enable reservoir layer
-    "reservoir_size": 100,  # Reservoir neuron count
-    "reservoir_tau": 1.0,  # Reservoir timescale
-    # Thermodynamic constraints (§11)
-    "use_thermodynamics": False,  # Enable Landauer cost
-    "k_boltzmann": 1.38e-23,  # Boltzmann constant (J/K)
-    "T_env": 310.0,  # Environment temperature (K)
-    "kappa_meta": 1.0,  # Metabolic efficiency
-    # Observable mapping (§14)
-    "use_observable_mapping": False,  # Enable observable extraction
-    # Stability analysis (§7)
-    "use_stability_analysis": False,  # Enable stability analysis
+    "model_form": "ssot_core",  # v1.2 minimal core (SSOT §10); extensions run "legacy_v1_1"
+    "dt": 0.01,  # dt₀ = 10 ms; dt ≤ min(τ_S, τ_θ, τ_Π)/10 (EQ-STEP-1)
+    "T_window_e": 5.0,  # exteroceptive reference window (s)
+    "T_window_i": 10.0,  # interoceptive reference window (s)
+    "pi_min": 0.1,  # precision clamp Π_min
+    "pi_max": 10.0,  # precision clamp Π_max
+    "tau_s": 0.3,  # τ_S, range [0.2, 0.5] s
+    "lam": 0.0327838995179941,  # λ = 1 − exp(−dt/τ_S)
+    "theta_base": 0.35,  # θ₀ (AU), band [0.25, 0.85]
+    "theta_clip_min": 0.0,  # θ_floor
+    "tau_theta": 20.0,  # τ_θ, range [10, 30] s
+    "ignite_tau": 1.0 / 7.5,  # τ_σ = 1/γ_sig; γ_sig = 7.5 (OP-V12, B-13)
+    "r_max": 10.0,  # hazard rate (s⁻¹), design value until fitted
+    "stochastic_ignition": True,  # EQ-HAZARD-1
+    "reset_factor": 0.1,  # ρ_retain, canonical [0.1, 0.5]
+    "g_ach": 1.0,
+    "g_ne": 1.0,  # neuromodulatory gains
+    "gamma_ne": 0.0,  # no default sign (R6); |γ_NE|·g_NE ≤ 0.5
+    "ne_on_precision": True,  # both NE pathways (SSOT §14, EQ-THEFF-1)
+    "ne_on_threshold": True,
+    "beta_da": 0.0,  # β_DA ∈ ℝ
+    "beta_5ht": 0.0,  # β_5HT (AU)
+    "tau_ref": 0.3,
+    "delta_ref": 0.0,  # refractory r(t), off by default (EQ-REF-1)
+    "u_max": 0.0,  # urgency off (EQ-URG-1)
 }
 ```
+For runs reported as model predictions, merge the declared operating point:
+`{**CONFIG, **config.OPERATING_POINT_V12}` (θ₀ = 0.62 AU, γ_sig = 7.5, r_max = 10 s⁻¹).
 ---
 ## Usage Examples
 ### Basic Usage

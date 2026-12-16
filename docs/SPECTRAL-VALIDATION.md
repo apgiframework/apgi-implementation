@@ -212,12 +212,13 @@ config = {"hierarchical_mode": "advanced", "C_down": 0.5, "C_up": 0.3}
 ### Example 1: Validate Single-Scale System
 ```python
 import numpy as np
+from config import CONFIG
 from pipeline import APGIPipeline
 from stats.hurst import estimate_hurst_robust, welch_periodogram
 from stats.spectral_model import estimate_1f_exponent
 
 # Single-scale system
-config = {"hierarchical_mode": "off", "dt": 0.5}
+config = {**CONFIG, "hierarchical_mode": "off"}  # dt = 0.01 s (EQ-STEP-1)
 pipeline = APGIPipeline(config)
 # Run simulation (vary inputs for spectral content)
 rng = np.random.default_rng(42)

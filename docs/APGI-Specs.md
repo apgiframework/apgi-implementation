@@ -519,7 +519,7 @@ APGI adds **five components** absent from Dehaene–Changeux GNW:
 ---
 ### **24.3 Advantages Over IIT for Empirical Work**
 1. **Operationalizability** — APGI generates **psychometric curves, ERP predictions, pharmacological dissociation matrices** testable with standard neuroscience equipment; **Φ computation** requires full causal architecture knowledge.
-2. **Computational implementability** — **17-step pipeline** runs on standard hardware; **PyPhi scales exponentially** with system size.
+2. **Computational implementability** — **15-step canonical pipeline** (SSOT §10) runs on standard hardware; **PyPhi scales exponentially** with system size.
 3. **Biologically grounded dynamics** — APGI parameters map to **measurable biological variables** (CMRglc, HEP amplitude, PCI); IIT makes **no specific metabolic predictions**.
 4. **Dynamically testable** — APGI ignition events are **time-stamped and EEG-detectable**; **Φ** is a static substrate property.
 ---

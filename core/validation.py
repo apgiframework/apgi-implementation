@@ -101,7 +101,7 @@ def validate_config(config: dict) -> None:
     # prediction ("a DA agonist must shift detection function gain"; the
     # depletion arm is its control). The previous `beta < 0` rejection made a
     # spec-sanctioned regime unreachable, so no non-negativity check applies.
-    _ = config.get("beta", 1.15)
+    _ = config.get("beta", 0.0)
 
 
 #: Spec-mandated ceiling on the product γ_NE · g_NE (MathSpec §2).

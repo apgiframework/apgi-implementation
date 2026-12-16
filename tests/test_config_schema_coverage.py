@@ -7,7 +7,7 @@ from core.config_schema import APGIConfig, create_production_config
 def test_apgi_config_defaults():
     cfg = APGIConfig()
     assert cfg.S0 == 0.0
-    assert cfg.theta_0 == 1.0
+    assert cfg.theta_0 == 0.35
     assert cfg.variance_method == "ema"
 
 

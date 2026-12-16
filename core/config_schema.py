@@ -31,8 +31,8 @@ class APGIConfig(BaseModel):
 
     # Initial states
     S0: float = Field(default=0.0, description="Initial signal value")
-    theta_0: float = Field(default=1.0, gt=0, description="Initial threshold")
-    theta_base: float = Field(default=1.0, gt=0, description="Base threshold")
+    theta_0: float = Field(default=0.35, gt=0, description="Initial threshold θ₀ (AU, SSOT §6.1)")
+    theta_base: float = Field(default=0.35, gt=0, description="Base threshold θ₀ (AU, SSOT §6.1)")
     sigma2_e0: float = Field(default=1.0, gt=0, description="Initial exteroceptive variance")
     sigma2_i0: float = Field(default=1.0, gt=0, description="Initial interoceptive variance")
     # Numerical stability
@@ -51,7 +51,7 @@ class APGIConfig(BaseModel):
     g_ach: float = Field(default=1.0, ge=0, description="Acetylcholine gain")
     g_ne: float = Field(default=1.0, ge=0, description="Norepinephrine gain")
     # Dopaminergic bias
-    beta: float = Field(default=1.15, ge=0, description="Dopaminergic bias")
+    beta: float = Field(default=0.0, description="Dopaminergic bias β_DA ∈ ℝ (SSOT §6.2)")
     beta_da: float | None = Field(
         default=None, description="Alias for beta (backward compatibility)"
     )
@@ -372,7 +372,7 @@ class APGIConfig(BaseModel):
         # beta_da takes precedence when it differs from beta, or when beta is
         # still at its own default (so an explicit beta_da wins over an
         # unset beta).
-        if self.beta_da is not None and (abs(self.beta_da - self.beta) > 0.01 or self.beta == 1.15):
+        if self.beta_da is not None and (abs(self.beta_da - self.beta) > 0.01 or self.beta == 0.0):
             self.beta = self.beta_da
         # 2. Ignition temperature (tau_sigma/ignite_tau)
         # Same precedence rule for the spec-preferred tau_sigma name.

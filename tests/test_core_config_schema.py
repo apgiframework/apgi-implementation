@@ -30,8 +30,8 @@ class TestAPGIConfigDefaults:
         """Should have correct default initial states."""
         config = APGIConfig()
         assert config.S0 == 0.0
-        assert config.theta_0 == 1.0
-        assert config.theta_base == 1.0
+        assert config.theta_0 == 0.35  # SSOT §6.1 θ₀
+        assert config.theta_base == 0.35
         assert config.sigma2_e0 == 1.0
         assert config.sigma2_i0 == 1.0
 
@@ -63,7 +63,7 @@ class TestAPGIConfigDefaults:
     def test_default_dopaminergic_bias(self):
         """Should have correct default dopaminergic bias."""
         config = APGIConfig()
-        assert config.beta == 1.15
+        assert config.beta == 0.0  # SSOT §6.2 default β_DA = 0 (SSOT-P9)
         assert config.beta_da is None
 
     def test_default_ne_settings(self):
@@ -274,10 +274,9 @@ class TestAPGIConfigValidation:
         with pytest.raises(ValidationError):
             APGIConfig(g_ne=-0.1)
 
-    def test_beta_must_be_non_negative(self):
-        """Should reject negative beta."""
-        with pytest.raises(ValidationError):
-            APGIConfig(beta=-0.1)
+    def test_beta_is_signed(self):
+        """β_DA ∈ ℝ (SSOT §6.2): a negative value models dopaminergic depletion."""
+        assert APGIConfig(beta=-0.1).beta == -0.1
 
     def test_gamma_ne_range(self):
         """γ_NE is signed with no default sign (R6); its bound is the pipeline clamp
@@ -555,7 +554,7 @@ class TestAPGIConfigModelValidators:
 
     def test_backward_compat_beta_da(self):
         """Should apply beta_da when beta was default."""
-        config = APGIConfig(beta_da=1.25)  # beta defaults to 1.15
+        config = APGIConfig(beta_da=1.25)  # beta defaults to 0
         assert config.beta == 1.25
 
     def test_backward_compat_tau_sigma(self):

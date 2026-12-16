@@ -604,7 +604,7 @@ class APGIPipeline:
             self.neural_observables = NeuralObservableExtractor()
             self.behavioral_observables = BehavioralObservableExtractor()
             self.prediction_validator = KeyTestablePredictionValidator(
-                tau_sigma=self.config.get("ignite_tau", 0.5)
+                tau_sigma=self.config.get("ignite_tau", 1.0 / 7.5)
             )
         # Stability analyzer if enabled (§7)
         self.stability_analyzer = None
