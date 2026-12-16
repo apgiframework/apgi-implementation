@@ -40,10 +40,13 @@ def main() -> None:
     inputs_e = rng.normal(0, 1, n_steps)
     inputs_i = rng.normal(0, 0.5, n_steps)
     signals = []
+    thetas = []
     for t in range(n_steps):
         pipeline.step(x_e=inputs_e[t], x_i=inputs_i[t], x_hat_e=0.0, x_hat_i=0.0)
         signals.append(pipeline.S)
+        thetas.append(pipeline.theta)
     signal_array = np.array(signals)
+    theta_array = np.array(thetas)
     print("\n" + "=" * 70)
     print("Statistical Validation")
     print("=" * 70)
@@ -62,15 +65,24 @@ def main() -> None:
     print(f"Theoretical Spectral Exponent (β): {pink_validation['beta']:.3f}")
     print(f"Pink Noise (Theory): {'✓ YES' if pink_validation['is_pink_noise'] else '✗ NO'}")
     # 2. DFA explicitly for LRTC checking
-    print("\nDetrended Fluctuation Analysis (DFA) on Simulated APGI Signal...")
+    # MS-H1 is a statement about the threshold trajectory θ(t) (OSF Table 15, SSOT §6.4).
+    # S(t) is reset at every ignition, which cuts its long-range memory, so its α_DFA
+    # is shown for reference only.
+    print("\nDetrended Fluctuation Analysis (DFA) on the simulated threshold θ(t)...")
     try:
-        hurst_dfa, r2_dfa = estimate_hurst_dfa(signal_array)
-        alpha_dfa = hurst_dfa  # Hurst exponent is equivalent to alpha in DFA
-        print(f"DFA Alpha exponent: {alpha_dfa:.3f} (R² = {r2_dfa:.3f})")
-        if alpha_dfa < 0.55:
-            print("Warning: DFA alpha < 0.55 indicates Markovian noise, falsifying LRTC.")
+        hurst_dfa, r2_dfa = estimate_hurst_dfa(theta_array)
+        alpha_dfa = hurst_dfa  # H = α_DFA in the fGn convention
+        print(f"DFA Alpha exponent α_DFA(θ): {alpha_dfa:.3f} (R² = {r2_dfa:.3f})")
+        alpha_s, _ = estimate_hurst_dfa(signal_array)
+        print(f"  α_DFA(S), descriptive (reset at each ignition): {alpha_s:.3f}")
+        # Registered falsifier (OSF Table 15, MS-H1; SSOT §6.4): α_DFA < 0.70.
+        if alpha_dfa < 0.70:
+            print("Warning: DFA alpha < 0.70 falsifies long-range temporal correlations (MS-H1).")
         else:
-            print("Success: DFA alpha >= 0.55 indicates Long-Range Temporal Correlations.")
+            print(
+                "Success: DFA alpha >= 0.70: long-range temporal correlations (MS-H1 not falsified)."
+            )
+        print(f"  Inside registered band 0.85–0.95: {0.85 <= alpha_dfa <= 0.95}")
     except Exception as e:
         print(f"Failed to compute DFA: {e}")
     print("\n" + "=" * 70)

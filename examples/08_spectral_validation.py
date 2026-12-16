@@ -19,7 +19,7 @@ import numpy.typing as npt
 from config import CONFIG
 from hierarchy.multiscale import aggregate_multiscale_signal, build_timescales
 from pipeline import APGIPipeline
-from stats.hurst import hurst_from_slope, welch_periodogram
+from stats.hurst import estimate_alpha_dfa, hurst_from_slope, welch_periodogram
 from stats.spectral_model import (
     SpectralValidator,
     estimate_1f_exponent,
@@ -226,10 +226,22 @@ def validate_lorentzian_superposition(
     s_arr = np.array(pipeline.history["S"])
     freqs_s, psd_s = welch_periodogram(s_arr, fs=fs)
     pink_validation = validate_pink_noise(freqs_s, psd_s, beta_target=1.0, tolerance=0.5)
-    print("\nPink noise validation:")
+    print("\nPink noise validation (S):")
     print(f"  Is pink noise: {pink_validation['is_pink_noise']}")
-    print(f"  Hurst exponent: {pink_validation['hurst_exponent']:.4f}")
     print(f"  β error from target: {pink_validation['beta_error']:.4f}")
+    # Long-range temporal correlations (OSF Table 15, MS-H1; SSOT §6.4).
+    # H is α_DFA in the fGn convention, measured by DFA on the threshold trajectory
+    # θ(t), not converted from a spectral slope: the fBm/fGn conversion of β is
+    # discontinuous at β = 1 and returns H ≈ 0 for pink noise with β slightly above 1.
+    # Registered band 0.85–0.95 (broadband, standard method); falsifier α_DFA < 0.70.
+    theta_arr = np.array(pipeline.history["theta"])
+    alpha_dfa_theta = estimate_alpha_dfa(theta_arr)
+    alpha_dfa_s = estimate_alpha_dfa(s_arr)
+    print("\nLong-range correlations (DFA, H = α_DFA, fGn convention):")
+    print(f"  α_DFA(θ): {alpha_dfa_theta:.4f}   (registered band 0.85–0.95; falsifier < 0.70)")
+    print(f"  α_DFA(S): {alpha_dfa_s:.4f}   (descriptive)")
+    in_band = 0.85 <= alpha_dfa_theta <= 0.95
+    print(f"  Inside registered band: {in_band}")
     # Use SpectralValidator for comprehensive analysis
     print("\nRunning comprehensive spectral validation...")
     validator = SpectralValidator(
@@ -244,7 +256,8 @@ def validate_lorentzian_superposition(
     return {
         "beta_observed": beta_observed,
         "beta_predicted": beta_predicted,
-        "hurst": pink_validation["hurst_exponent"],
+        "hurst": alpha_dfa_theta,
+        "hurst_in_band": in_band,
         "is_pink": pink_validation["is_pink_noise"],
         "r_squared": fit_results["r_squared"],
         "r_squared_log": r_squared_log,
@@ -280,7 +293,7 @@ def demonstrate_analytic_formula(n_levels: int = 5) -> None:
     hurst = hurst_from_slope(beta, warn_near_boundary=False)
     print("\nPredicted spectral characteristics:")
     print(f"  Spectral exponent β: {beta:.4f}")
-    print(f"  Hurst exponent H: {hurst:.4f}")
+    print(f"  Hurst exponent H (fBm conversion of β, analytic spectrum): {hurst:.4f}")
     print(f"  1/f range: approximately {1 / tau_max:.4f} to {1 / tau_min:.4f} Hz")
     # Show individual Lorentzian contributions
     print("\nIndividual Lorentzian contributions:")
@@ -311,11 +324,16 @@ def main() -> None:
     # Adjusted thresholds reflecting realistic expectations:
     # - Lorentzian fit is an idealized model; R² > 0.3 is acceptable given complexity
     # - Pink noise detection is the primary validation (β ≈ 1.0)
-    # - Hurst exponent range relaxed to account for variability
+    # - Long-range correlations: MS-H1 is falsified only by α_DFA(θ) < 0.70
+    #   (OSF Table 15, rank 1); band membership 0.85–0.95 is reported alongside.
     checks = [
         ("Lorentzian superposition fit (log R² > 0.3)", results.get("r_squared_log", 0) > 0.3),
         ("Pink noise characteristics (β ≈ 1.0)", results["is_pink"]),
-        ("Hurst exponent (H ≈ 0.7-1.3)", 0.6 <= results["hurst"] <= 1.4),
+        (
+            f"Long-range correlations, MS-H1 not falsified (α_DFA(θ) = "
+            f"{results['hurst']:.3f} ≥ 0.70; in band 0.85–0.95: {results['hurst_in_band']})",
+            results["hurst"] >= 0.70,
+        ),
     ]
     all_passed = True
     for name, passed in checks:

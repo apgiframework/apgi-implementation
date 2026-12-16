@@ -24,7 +24,7 @@ from core.phi_transform import phi_transform_array
 from core.rng import RNGLike, resolve_rng, seed_everything
 from hierarchy.multiscale import build_timescales, multiscale_weights
 from pipeline import APGIPipeline
-from stats.hurst import estimate_hurst_robust
+from stats.hurst import estimate_alpha_dfa
 
 # Release version; keep in step with pyproject.toml and CITATION.cff.
 APGI_VERSION = "1.2.0"
@@ -292,7 +292,7 @@ def analyze_signal_statistics(
     # Estimate Hurst exponent if enough data
     if len(signal) >= 256:
         try:
-            H = estimate_hurst_robust(signal, fs=1.0, method="welch")
+            H = estimate_alpha_dfa(signal)  # H = α_DFA, fGn convention (SSOT §6.4)
             stats["hurst_exponent"] = H
             logger.info(
                 "signal_statistics",

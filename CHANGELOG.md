@@ -205,6 +205,31 @@ See `docs/ENGINE.md` for the item-by-item map.
   requirements (they were the only unbounded dependencies); `estimation` extra.
 - `.coveragerc`: `estimation/pymc_models.py` is covered by its own CI job, not the main one.
 
+### Hurst convention, MS-H1 falsifier and validation examples
+- H is α_DFA in the fGn convention (SSOT §6.4), measured by DFA. `APGIPipeline.validate`,
+  `main.py`, `extract_1f_signature` and `validate_pink_noise(..., signal=...)` now report
+  the DFA value. The spectral β→H conversion is discontinuous at β = 1 and returned
+  H ≈ 0 for pink noise fitted at β slightly above 1. It remains only as the fallback
+  when no time series is available; the result carries `hurst_method`.
+- MS-H1 falsifier: α_DFA < 0.70 (OSF Table 15, rank 1), replacing 0.55 from the Dynamical
+  Formulation §27, in `validate_hurst_dfa`, `check_long_range_correlations` and the
+  registry text.
+- `examples/04_thermodynamics.py`: the Landauer floor is computed in joules (R_L = 1) and
+  checked against EQ-LAND-1 (E_L = 2.97e-21 J/bit). The per-step C(t) ≥ E_min test, which
+  compared AU with J and applied the 1e20 J→AU factor twice, is removed (SSOT §15: no
+  AU→J bridge is calibrated). The information-rate unit is bits/s.
+- `examples/08_spectral_validation.py`, `15_hierarchy_power_spectrum.py`: the
+  long-range-correlation check is α_DFA(θ) ≥ 0.70, with membership of the 0.85–0.95 band
+  reported.
+- `examples/13_validation_e2e.py`: a real 1/f input (the old generator produced white
+  noise), the OP-V12 operating point, and DFA H. θ's β and band membership are reported as
+  descriptive values: one level is a slow integrator (β ≈ 1.8) and makes no 1/f
+  prediction. Observable statistics are read from the `step()` results; before, they were
+  read from `history`, which never held them, so nothing was printed.
+- `examples/11_maturity_assessment.py`: a correlation that cannot be computed because a
+  level's θ is constant is now explained, and the misleading "threshold dynamics
+  disabled" comment is corrected.
+
 ## [1.1.0] - 2026-10-17
 
 Release aligned with `apgi-framework` 1.1.0.

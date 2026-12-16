@@ -308,7 +308,8 @@ def estimate_alpha_dfa(
 
     This is the PRIMARY estimator and the quantity APGI's predictions and
     falsifiers are stated on: "Prediction and falsifier are stated on α_DFA —
-    support: α_DFA ∈ 0.85–0.95; falsification: α_DFA < 0.55."
+    support: α_DFA ∈ 0.85–0.95; falsification: α_DFA < 0.70" (OSF Table 15, MS-H1;
+    SSOT §6.4).
 
     α_DFA is NOT a Hurst exponent. It is unbounded above (a random walk gives
     α_DFA ≈ 1.5), whereas H ∈ (0, 1) by definition. Use :func:`estimate_hurst`

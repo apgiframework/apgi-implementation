@@ -212,12 +212,20 @@ class TestValidateHurstDFA:
 
     def test_white_noise_outside_range_and_falsified(self):
         """White noise H ≈ 0.5 is outside the APGI range [0.85, 0.95] and
-        below the α_DFA<0.55 falsifier threshold."""
+        below the α_DFA < 0.70 falsifier (OSF Table 15, MS-H1)."""
         rng = np.random.default_rng(6)
         sig = rng.standard_normal(1024)
         result = validate_hurst_dfa(sig)
         assert not result["in_range"]
         assert result["falsified"]
+
+    def test_default_falsifier_is_registered_0_70(self):
+        """α_DFA = 0.6 lies between the superseded 0.55 bound and the registered
+        0.70 bound, so it must count as falsified (OSF Table 15, MS-H1)."""
+        import inspect
+
+        sig = inspect.signature(validate_hurst_dfa)
+        assert sig.parameters["falsifier_threshold"].default == 0.70
 
     def test_custom_range(self, pink_noise):
         result = validate_hurst_dfa(pink_noise, h_min=0.0, h_max=2.0)
@@ -225,7 +233,7 @@ class TestValidateHurstDFA:
 
     def test_falsifier_threshold_is_independent_of_range(self, pink_noise):
         """A signal can be out of the predicted range without being falsified
-        (falsification only triggers below the 0.55 severity-B bound)."""
+        (falsification only triggers below the registered 0.70 bound)."""
         result = validate_hurst_dfa(pink_noise, h_min=0.0, h_max=0.5)
         assert not result["in_range"]
         assert not result["falsified"]

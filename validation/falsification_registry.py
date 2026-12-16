@@ -89,7 +89,8 @@ FALSIFICATION_TABLE: tuple[FalsificationClaim, ...] = (
         description="1/f threshold dynamics — long-range temporal correlations",
         quantitative_prediction="H = alpha_DFA ~ 0.85-0.95 (fGn) in threshold/detection-rate "
         "series; partial-hierarchy (L0-L2) H ~ 0.65-0.75",
-        falsifying_result="alpha_DFA < 0.55 across two independent datasets (DFA, >= 200 trials)",
+        falsifying_result="alpha_DFA < 0.70 (broadband, healthy adults) across two independent "
+        "resting-state datasets (OSF Table 15, MS-H1; SSOT §6.4)",
         severity="A",
         checkable=True,
         section="§12 / §21.1 / §27",
@@ -282,7 +283,9 @@ def check_long_range_correlations(
     partial_hierarchy: bool = False,
 ) -> dict[str, Any]:
     """Severity A: H = α_DFA ≈ 0.85-0.95 (full hierarchy, fGn) or ≈ 0.65-0.75
-    (partial hierarchy L0-L2); falsifier α_DFA < 0.55 across >= 200 trials.
+    (partial hierarchy L0-L2); falsifier α_DFA < 0.70 (OSF Table 15, MS-H1; SSOT §6.4).
+    The >= 200-trial floor is this implementation's indeterminacy guard, not part of
+    the registered rule (which asks for >= 400 s of continuous EEG per participant).
     """
     if n_trials < 200:
         return _result(
@@ -295,7 +298,7 @@ def check_long_range_correlations(
             },
         )
     verdict: Verdict
-    if alpha_dfa < 0.55:
+    if alpha_dfa < 0.70:
         verdict = "falsified"
     else:
         lo, hi = (0.65, 0.75) if partial_hierarchy else (0.85, 0.95)

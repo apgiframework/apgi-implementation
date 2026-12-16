@@ -51,9 +51,9 @@ def run_hierarchical_simulation_for_assessment(
     # Baseline for ignitions - kept low for frequent ignitions
     config["theta_0"] = 0.5
     config["theta_base"] = 0.5
-    config["eta"] = 0.05  # Reduced learning rate for stable adaptation
-    # Disable threshold dynamics to keep thetas stable at baseline
-    # This allows us to test the cascade mechanism in isolation
+    config["eta"] = 0.05  # Threshold learning rate (validation requires eta in (0, 1])
+    # Slow the passive θ relaxation (tau_theta below) so the cascade can be studied
+    # with little baseline drift. The primary θ still adapts through eta, so it moves.
     config["use_continuous_threshold_ode"] = True
     config["use_ode_refractory_drift"] = False  # No refractory boost
     config["tau_theta"] = 1e6  # Very slow decay (essentially fixed)
@@ -172,7 +172,13 @@ def assess_system_maturity() -> MaturityScore:
                     corr_str = f"{corr:.4f}"
                 else:
                     corr = float("nan")
-                    corr_str = "nan (constant array — check saturation)"
+                    if np.std(b) == 0:
+                        corr_str = (
+                            f"undefined: Level {ell} theta is constant "
+                            f"(Level {ell - 1} produced no superthreshold events to drive it)"
+                        )
+                    else:
+                        corr_str = f"undefined: Level {ell - 1} signal is constant"
                 print(f"Level {ell - 1} signal vs Level {ell} theta: corr = {corr_str}")
                 # Check superthreshold events
                 superthresh = np.sum(signal_levels_np[ell - 1] > theta_levels_np[ell - 1])

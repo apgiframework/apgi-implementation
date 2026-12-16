@@ -26,7 +26,10 @@ class SpectralSignature:
     """Result of spectral signature extraction."""
 
     beta: float  # Spectral exponent
-    hurst: float  # Hurst exponent, regime-aware conversion (see hurst_from_slope)
+    # H = α_DFA in the fGn convention (SSOT §6.4, MS-H1), from DFA on the signal; a value
+    # ≥ 1 marks a non-stationary (fBm-like) series. Falls back to the regime-aware
+    # spectral conversion (hurst_from_slope) only when DFA is not run or fails.
+    hurst: float
     beta_ci_lower: float  # 95% confidence interval lower bound
     beta_ci_upper: float  # 95% confidence interval upper bound
     r_squared: float  # Goodness of fit
@@ -363,7 +366,13 @@ def extract_1f_signature(
     # Consensus: use median of estimates
     betas = np.array([e[1] for e in estimates])
     beta_consensus = float(np.median(betas))
-    hurst_consensus = hurst_from_slope(beta_consensus, warn_near_boundary=False)
+    # H from DFA, not from β: the β → H conversion is discontinuous at β = 1 (MathSpec §12),
+    # so a pink series (β ≈ 1.0x) would read H ≈ 0 under the fBm branch.
+    dfa_estimates = [e for e in estimates if e[0] == "dfa"]
+    if dfa_estimates:
+        hurst_consensus = float(dfa_estimates[0][3])
+    else:
+        hurst_consensus = hurst_from_slope(beta_consensus, warn_near_boundary=False)
     # Use best method (highest R²) for detailed metrics
     best_method = max(estimates, key=lambda x: x[2])
     method_name, beta_best, r2_best, h_best = best_method

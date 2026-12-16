@@ -55,7 +55,7 @@ from hierarchy.multiscale import (
     update_multiscale_feature,
 )
 from hierarchy.resonance import NestedResonanceSystem, build_resonance_system
-from stats.hurst import estimate_hurst_robust
+from stats.hurst import estimate_alpha_dfa
 from stats.spectral_model import validate_pink_noise
 
 logger = get_logger("apgi.pipeline")
@@ -1603,13 +1603,15 @@ class APGIPipeline:
         # Validate threshold 1/f / fractal dynamics (§12/§22)
         theta_arr = np.array(self.history["theta"])
         fs = 1.0 / self.config.get("dt", 1.0)
-        # Estimate Hurst exponent (robust spectral + DFA depending on implementation)
-        hurst_val = estimate_hurst_robust(theta_arr, fs=fs)
+        # H = α_DFA of θ(t), fGn convention (SSOT §6.4, MS-H1). DFA, not the β → H
+        # conversion, which is discontinuous at β = 1 (MathSpec §12). α_DFA ≥ 1 marks a
+        # non-stationary θ, as a single-scale θ is on scales below τ_θ.
+        hurst_val = estimate_alpha_dfa(theta_arr)
         # Compute PSD once for downstream validators
         from stats.hurst import welch_periodogram
 
         freqs, psd = welch_periodogram(theta_arr, fs=fs)
-        pink_stats = validate_pink_noise(freqs, psd)
+        pink_stats = validate_pink_noise(freqs, psd, signal=theta_arr)
         # Lorentzian superposition validation (§12)
         lorentzian_stats: dict | None = None
         if self.use_hierarchical:
@@ -1662,6 +1664,7 @@ class APGIPipeline:
             "failed_analyses": failed,
             "certifiable": not failed,
             "hurst_exponent": hurst_val,
+            "hurst_method": "dfa (fGn: H = alpha_DFA)",
             "is_pink_noise": pink_stats["is_pink_noise"],
             "beta": pink_stats["beta"],
             "data_points": len(theta_arr),

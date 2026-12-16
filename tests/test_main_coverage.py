@@ -29,9 +29,9 @@ def test_show_info_execution(capsys):
 
 def test_analyze_signal_statistics_exception():
     """Test analyze_signal_statistics exception handling (lines 334-335)."""
-    # Create a signal that will cause estimate_hurst_robust to fail
-    # We can mock estimate_hurst_robust to raise an exception
-    with patch("main.estimate_hurst_robust", side_effect=Exception("Simulated Hurst failure")):
+    # Create a signal that will cause estimate_alpha_dfa to fail
+    # We can mock estimate_alpha_dfa to raise an exception
+    with patch("main.estimate_alpha_dfa", side_effect=Exception("Simulated Hurst failure")):
         signal = [1.0] * 300  # Long enough to trigger Hurst estimation
         stats = analyze_signal_statistics(signal, label="TestFailure")
     # Check if warning was logged (it goes to logger, but we can check if it returns stats without hurst_exponent if that's the logic)

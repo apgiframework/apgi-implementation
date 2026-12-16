@@ -188,21 +188,26 @@ def test_example_04_as_main():
     assert "completed successfully" in out
 
 
-def test_example_04_constraint_satisfied():
-    """Cover line 168: 'Thermodynamic constraint satisfied' branch.
-    Patch compute_landauer_cost to return near-zero so all C values exceed it.
-    """
+def test_example_04_landauer_floor_passes():
+    """EQ-LAND-1: E_L = k_B·T·ln2 within SSOT tolerance, and E_min / N_erase = E_L."""
     mod = _load("04_thermodynamics.py")
-    mod.compute_landauer_cost = lambda *args, **kwargs: (
-        0.0
-    )  # zero landauer → C >= 0 always satisfied
+    _, out = _run(mod.main)
+    assert "E_L within SSOT tolerance: PASS" in out
+    assert "erasing steps: PASS" in out
+    assert "Average efficiency" not in out  # AU/J ratio is not defined (SSOT §15.2)
+
+
+def test_example_04_landauer_floor_detects_wrong_cost():
+    """A floor that does not equal N_erase·k_B·T·ln2 must be reported as FAIL."""
+    mod = _load("04_thermodynamics.py")
+    mod.compute_landauer_cost = lambda *args, **kwargs: 0.0
     try:
         _, out = _run(mod.main)
     finally:
         from core.thermodynamics import compute_landauer_cost as _orig
 
         mod.compute_landauer_cost = _orig
-    assert "constraint satisfied" in out
+    assert "erasing steps: FAIL" in out
 
 
 # ===========================================================================
@@ -770,15 +775,15 @@ def test_example_13_observable_mapping_not_enabled():
     # Pipeline without observable mapping
     config = dict(CONFIG)
     pipeline = APGIPipeline(config)
-    pipeline.step(0.1, 0.1)
+    results = [pipeline.step(0.1, 0.1)]
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        mod.validate_observable_predictions(pipeline)
+        mod.validate_observable_predictions(pipeline, results)
     assert "not enabled" in buf.getvalue()
 
 
 def test_example_13_observable_predictions_with_data():
-    """Cover lines 104-112: printing observable stats from pipeline.history."""
+    """Observable stats are read from the step() results the pipeline returns."""
     from config import CONFIG
     from pipeline import APGIPipeline
 
@@ -786,18 +791,14 @@ def test_example_13_observable_predictions_with_data():
     config = dict(CONFIG)
     config["use_observable_mapping"] = True
     pipeline = APGIPipeline(config)
-    pipeline.step(0.5, 0.2)
-    # Inject observable data into history (pipeline stores per-step results
-    # only in the result dict, not in history — inject manually for coverage)
-    pipeline.history["neural_gamma_power"] = [0.5, 0.6]
-    pipeline.history["neural_erp_amplitude"] = [1.0, 1.1]
-    pipeline.history["neural_ignition_rate"] = [0.1, 0.2]
-    pipeline.history["behavioral_rt_variability"] = [0.4, 0.5]
-    pipeline.history["behavioral_response_criterion"] = [0.9, 1.0]
+    results = [pipeline.step(0.5, 0.2) for _ in range(5)]
+    assert "neural_gamma_power" in results[0]
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        mod.validate_observable_predictions(pipeline)
-    assert "gamma power" in buf.getvalue()
+        mod.validate_observable_predictions(pipeline, results)
+    out = buf.getvalue()
+    for label in ("gamma power", "ERP amplitude", "ignition rate", "RT variability", "criterion"):
+        assert label in out
 
 
 def test_example_13_spectral_validation_exception():
@@ -863,14 +864,14 @@ def test_example_15_as_main():
 
 
 def test_example_15_dfa_low_alpha_warning():
-    """Cover line 83: warning when DFA alpha < 0.55."""
+    """Warning when DFA alpha < 0.70 (OSF Table 15, MS-H1 falsifier)."""
     mod = _load("15_hierarchy_power_spectrum.py")
-    # Mock estimate_hurst_dfa to return a low alpha (< 0.55)
-    mod.estimate_hurst_dfa = lambda signal: (0.4, 0.9)
+    # 0.6 lay above the old 0.55 bound; the registered falsifier is 0.70.
+    mod.estimate_hurst_dfa = lambda signal: (0.6, 0.9)
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         mod.main()
-    assert "Markovian" in buf.getvalue()
+    assert "falsifies long-range temporal correlations" in buf.getvalue()
 
 
 def test_example_15_dfa_exception():

@@ -220,6 +220,7 @@ def validate_pink_noise(
     tolerance: float = 0.3,
     fmin: float | None = None,
     fmax: float | None = None,
+    signal: np.ndarray | None = None,
 ) -> dict:
     """Validate if spectrum shows pink noise (1/f) characteristics.
     Args:
@@ -228,6 +229,10 @@ def validate_pink_noise(
         beta_target: Target 1/f exponent (typically 1.0)
         tolerance: Acceptable deviation from target
         fmin, fmax: Frequency range for validation
+        signal: The time series behind ``psd``. When given, ``hurst_exponent`` is
+            H = α_DFA (fGn convention, SSOT §6.4) from DFA on it, and
+            ``hurst_method`` is ``"dfa"``. Without it H is converted from β
+            (``"spectral"``), which is discontinuous at β = 1 (MathSpec §12).
     Returns:
         Dictionary with validation results
     """
@@ -243,13 +248,21 @@ def validate_pink_noise(
             "frequency_range": (fmin, fmax),
             "message": "SVD did not converge in Linear Least Squares",
         }
-    # Hurst exponent from spectral slope (regime-aware; MathSpec §12)
-    H = hurst_from_slope(beta, warn_near_boundary=False)
+    if signal is not None:
+        from stats.hurst import estimate_alpha_dfa
+
+        H = estimate_alpha_dfa(np.asarray(signal, dtype=float))
+        hurst_method = "dfa"
+    else:
+        # Hurst exponent from spectral slope (regime-aware; MathSpec §12)
+        H = hurst_from_slope(beta, warn_near_boundary=False)
+        hurst_method = "spectral"
     # Pink noise typically has β ∈ [0.5, 1.5] → H ∈ [0.75, 1.25]
     is_pink = abs(beta - beta_target) <= tolerance
     return {
         "beta": beta,
         "hurst_exponent": H,
+        "hurst_method": hurst_method,
         "is_pink_noise": is_pink,
         "beta_error": abs(beta - beta_target),
         "within_tolerance": is_pink,
@@ -409,17 +422,17 @@ def validate_hurst_dfa(
     h_max: float = 0.95,
     scales: np.ndarray | list[int] | None = None,
     order: int = 1,
-    falsifier_threshold: float = 0.55,
+    falsifier_threshold: float = 0.70,
 ) -> dict:
     """Validate that a signal's Hurst exponent lies in the APGI-predicted range.
     Notation Appendix / MathSpec §12 predicts H ≈ 0.85–0.95 (fGn convention,
     long-range-correlated near-critical dynamics) for the full hierarchy, with
     a lower partial-hierarchy range of ~0.65–0.75. This function uses DFA —
     the gold-standard method — to verify that prediction against observed or
-    simulated signals, and separately checks the Severity-B falsifier from the
-    Dynamical Formulation §27 falsification table: α_DFA < 0.55 (effectively
-    uncorrelated/anti-persistent fluctuations) disconfirms long-range temporal
-    correlations predicted by the framework, independent of the in-range check.
+    simulated signals, and separately checks the registered falsifier (OSF Table 15,
+    MS-H1; SSOT §6.4): α_DFA < 0.70 disconfirms the long-range temporal correlations
+    predicted by the framework, independent of the in-range check. The Dynamical
+    Formulation §27 bound of 0.55 is superseded by the registration (SSOT §3.1).
     Args:
         signal: Input time series (threshold fluctuations, salience, etc.)
         h_min: Lower bound of predicted Hurst range (default: 0.85)
@@ -427,13 +440,13 @@ def validate_hurst_dfa(
         scales: DFA window sizes (None → automatic log-spaced)
         order: DFA polynomial detrending order (1 = linear)
         falsifier_threshold: α_DFA below this value falsifies long-range
-            correlations per the Severity-B falsification criterion (default: 0.55)
+            correlations per the registered MS-H1 falsifier (default: 0.70)
     Returns:
         Dictionary with:
         - hurst: Estimated Hurst exponent (DFA)
         - h_min, h_max: Expected range from spec
         - in_range: bool — whether H falls in [h_min, h_max]
-        - falsifier_threshold: the α_DFA<0.55 falsifier bound
+        - falsifier_threshold: the α_DFA < 0.70 falsifier bound
         - falsified: bool — whether H falls below the falsifier threshold
         - scales: DFA window sizes used
         - F_values: DFA fluctuation function values
