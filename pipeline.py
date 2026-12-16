@@ -528,6 +528,9 @@ class APGIPipeline:
         # single aggregated S of "parallel accumulator" mode.  Disable explicitly
         # with use_resonance=False to fall back to the aggregated path.
         self.resonance_system: NestedResonanceSystem | None = None
+        # Per-level θ_eff read-out (EQ-THEFF-1); set each step in hierarchical mode.
+        self.theta_eff_levels: list[float] | None = None
+        self.hierarchical_S_levels: list[float] | None = None  # signals the θ_eff gate used
         if self.use_hierarchical and self.config.get("use_resonance", True):
             self.resonance_system = build_resonance_system(
                 n_levels=self.n_levels,
@@ -1268,9 +1271,9 @@ class APGIPipeline:
                     self.resonance_system.set_baseline(0, theta_0_levels[0])
                     theta_next = self.resonance_system.primary_threshold
                     self.hierarchical.thetas = self.resonance_system.theta.tolist()
+                    thetas_state = np.asarray(self.resonance_system.theta, dtype=float)
                 else:
                     # Compute full hierarchical threshold set using modular component
-                    from hierarchy.coupling import bottom_up_threshold_cascade
                     from oscillation.threshold_modulation import hierarchical_threshold_modulation
 
                     thetas_mod = hierarchical_threshold_modulation(
@@ -1280,18 +1283,27 @@ class APGIPipeline:
                         kappa_down=self.config.get("kappa_phase", 0.1),
                         pi_max=float(self.config.get("pi_max", 10.0)),
                     )
-                    # Apply bottom-up cascade if enabled
-                    if self.config.get("kappa_up", 0.0) > 0:
-                        for level in range(1, self.n_levels):
-                            thetas_mod[level] = bottom_up_threshold_cascade(
-                                theta_ell=thetas_mod[level],
-                                S_ell_minus_1=S_levels[level - 1],
-                                theta_ell_minus_1=thetas_mod[level - 1],
-                                kappa_up=self.config.get("kappa_up", 0.0),
-                            )
+                    # No bottom-up assignment to θ_ℓ: κ_up gates only the read-out
+                    # θ_eff (EQ-THEFF-1, SSOT §12.7), computed below.
                     # Use the modulated threshold for the primary ignition level (level 0)
                     theta_next = float(thetas_mod[0])
                     self.hierarchical.thetas = thetas_mod.tolist()
+                    thetas_state = np.asarray(thetas_mod, dtype=float)
+                # Per-level effective thresholds (EQ-THEFF-1, read-out only). Level 0
+                # has no lower level, so θ_eff,0 = θ_0 and the ignition decision of the
+                # primary level is unchanged. `kappa_up` is the SSOT name; the older
+                # `resonance_kappa_up` key is honoured when `kappa_up` is not set.
+                from hierarchy.resonance import effective_thresholds
+
+                kappa_up_eff = float(
+                    self.config.get("kappa_up", 0.0)
+                    or self.config.get("resonance_kappa_up", 0.0)
+                    or 0.0
+                )
+                self.theta_eff_levels = effective_thresholds(
+                    thetas_state, S_levels, kappa_up_eff
+                ).tolist()
+                self.hierarchical_S_levels = S_levels.tolist()
             # Global threshold clamp: lower bound θ_floor = 0 (Math Spec §4.5,
             # apgi-lean PD-CLIP); the upper bound is a numerical guard only.
             # Bounds are externalized to config for sensitivity analyses.
@@ -1581,6 +1593,10 @@ class APGIPipeline:
             result["hierarchical_pis"] = self.hierarchical.pis.copy()
             result["hierarchical_phases"] = self.hierarchical.phases.copy()
             result["hierarchical_thetas"] = self.hierarchical.thetas.copy()
+            if self.theta_eff_levels is not None:
+                result["hierarchical_theta_eff"] = list(self.theta_eff_levels)
+            if self.hierarchical_S_levels is not None:
+                result["hierarchical_S_levels"] = list(self.hierarchical_S_levels)
         if self.resonance_system is not None:
             result["resonance_phases"] = self.resonance_system.phi.tolist()
             result["resonance_thetas"] = self.resonance_system.theta.tolist()

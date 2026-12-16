@@ -27,13 +27,14 @@ from stats.maturity_assessment import (
 def run_hierarchical_simulation_for_assessment(
     n_steps: int = 5000,
     n_levels: int = 4,
-) -> tuple[APGIPipeline, list, list, list, list, list]:
+) -> tuple[APGIPipeline, list, list, list, list, list, dict]:
     """Run APGI simulation with hierarchical mode for maturity assessment.
     Args:
         n_steps: Number of simulation steps
         n_levels: Number of hierarchy levels
     Returns:
-        Tuple of (pipeline, signal_levels, theta_levels, phi_levels, pi_levels, S_history)
+        Tuple of (pipeline, signal_levels, theta_levels, phi_levels, pi_levels, S_history,
+        cascade), where cascade holds θ_eff per level, the signals its gate used and κ_up
     """
     print(f"Running hierarchical simulation with {n_levels} levels for {n_steps} steps...")
     # Configure for hierarchical mode with tuned cascade parameters
@@ -57,9 +58,9 @@ def run_hierarchical_simulation_for_assessment(
     config["use_continuous_threshold_ode"] = True
     config["use_ode_refractory_drift"] = False  # No refractory boost
     config["tau_theta"] = 1e6  # Very slow decay (essentially fixed)
-    # Enable threshold cascade with tuned parameters for 100/100 maturity
-    # kappa_up must stay weak: strong values over-drive upper levels into saturation
-    config["kappa_up"] = 0.05  # Cascade strength for suppression effect
+    # Bottom-up cascade κ_up (SSOT §12.7): it gates only the read-out θ_eff
+    # (EQ-THEFF-1) and is never written into θ_ℓ, so the cascade is scored from θ_eff.
+    config["kappa_up"] = 0.05
     config["kappa_down"] = 0.15  # Top-down PAC coupling
     config["kappa_phase"] = 0.15  # Phase modulation strength
     # Create pipeline
@@ -73,6 +74,9 @@ def run_hierarchical_simulation_for_assessment(
     phi_levels: list[list[float]] = [[] for _ in range(n_levels)]
     pi_levels: list[list[float]] = [[] for _ in range(n_levels)]
     S_history: list[float] = []
+    # θ_eff per level and the per-level signals its gate compared (EQ-THEFF-1)
+    theta_eff_levels: list[list[float]] = [[] for _ in range(n_levels)]
+    gate_signal_levels: list[list[float]] = [[] for _ in range(n_levels)]
     # Run simulation
     for t in range(n_steps):
         # Generate prediction errors with increased amplitude for more ignitions
@@ -122,6 +126,15 @@ def run_hierarchical_simulation_for_assessment(
                     pi_levels[ell].append(pipeline.hierarchical_network.pi[ell])
                     phi_levels[ell].append(pipeline.hierarchical_network.phi[ell])
         S_history.append(output["S"])
+        if "hierarchical_theta_eff" in output and "hierarchical_S_levels" in output:
+            for ell in range(n_levels):
+                theta_eff_levels[ell].append(output["hierarchical_theta_eff"][ell])
+                gate_signal_levels[ell].append(output["hierarchical_S_levels"][ell])
+    cascade = {
+        "theta_eff_levels": [np.array(x) for x in theta_eff_levels],
+        "gate_signal_levels": [np.array(x) for x in gate_signal_levels],
+        "kappa_up": float(config["kappa_up"]),
+    }
     # Convert to numpy arrays
     signal_levels_np: list[np.ndarray] = [np.array(s) for s in signal_levels]
     theta_levels_np: list[np.ndarray] = [np.array(t) for t in theta_levels]
@@ -134,6 +147,7 @@ def run_hierarchical_simulation_for_assessment(
         phi_levels_np,
         pi_levels_np,
         S_history,
+        cascade,
     )
 
 
@@ -143,9 +157,15 @@ def assess_system_maturity() -> MaturityScore:
     print("APGI MATURITY ASSESSMENT EXAMPLE")
     print("=" * 80)
     # Run simulation
-    pipeline, signal_levels_raw, theta_levels_raw, phi_levels, pi_levels, S_history_raw = (
-        run_hierarchical_simulation_for_assessment(n_steps=5000, n_levels=4)
-    )
+    (
+        pipeline,
+        signal_levels_raw,
+        theta_levels_raw,
+        phi_levels,
+        pi_levels,
+        S_history_raw,
+        cascade,
+    ) = run_hierarchical_simulation_for_assessment(n_steps=5000, n_levels=4)
     # Convert to numpy arrays
     S_history = np.array(S_history_raw)
     signal_levels = [np.array(s) for s in signal_levels_raw]
@@ -194,6 +214,9 @@ def assess_system_maturity() -> MaturityScore:
         phi_levels=phi_levels,
         pi_levels=pi_levels,
         fs=1.0,
+        theta_eff_levels=cascade["theta_eff_levels"],
+        kappa_up=cascade["kappa_up"],
+        cascade_signal_levels=cascade["gate_signal_levels"],
     )
     # Print results
     print_maturity_assessment(maturity_score)
@@ -224,9 +247,13 @@ def assess_system_maturity() -> MaturityScore:
     print(f"Statistical Validation Gap: {gap_statistical:.1f} points")
     if gap_hierarchical > gap_statistical:
         print("\nPriority 1: Improve Hierarchical Architecture")
-        print("  - Increase phase-amplitude coupling strength (kappa_down)")
-        print("  - Enhance threshold cascade effectiveness (kappa_up)")
-        print("  - Improve cross-level coherence through better timescale separation")
+        # Advise only on components that are actually short of full marks.
+        if maturity_score.pac_score < 90:
+            print("  - Increase phase-amplitude coupling strength (kappa_down)")
+        if maturity_score.cascade_score < 90:
+            print("  - Make the θ_eff cascade engage at every level (kappa_up, lower-level drive)")
+        if maturity_score.coherence_score < 90:
+            print("  - Improve cross-level coherence through better timescale separation")
     else:
         print("\nPriority 1: Improve Statistical Validation")
         print("  - Verify 1/f spectral signature is within healthy range [0.8, 1.5]")
@@ -292,7 +319,7 @@ def compare_configurations() -> None:
         hierarchical_mode = config.get("hierarchical_mode", "off")
         if hierarchical_mode != "off":
             # Use the full hierarchical simulation function for proper assessment
-            _, signal_levels, theta_levels, phi_levels, pi_levels, _ = (
+            _, signal_levels, theta_levels, phi_levels, pi_levels, _, cascade = (
                 run_hierarchical_simulation_for_assessment(n_steps=2000, n_levels=4)
             )
             maturity = assess_overall_maturity(
@@ -302,6 +329,9 @@ def compare_configurations() -> None:
                 phi_levels=phi_levels,
                 pi_levels=pi_levels,
                 fs=1.0,
+                theta_eff_levels=cascade["theta_eff_levels"],
+                kappa_up=cascade["kappa_up"],
+                cascade_signal_levels=cascade["gate_signal_levels"],
             )
         else:
             # For baseline, only assess statistical validation

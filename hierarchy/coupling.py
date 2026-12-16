@@ -248,9 +248,11 @@ def bottom_up_threshold_cascade(
     theta_ell_minus_1: float,
     kappa_up: float,
 ) -> float:
-    """Compute bottom-up threshold cascade (§8.4).
-    Formula: θ_ℓ ← θ_ℓ · [1 − κ_up · H(S_{ℓ−1} − θ_{ℓ−1})]
+    """Bottom-up cascade gating of the effective threshold (EQ-THEFF-1, SSOT §12.7).
+    Formula: θ_eff,ℓ = θ_ℓ · [1 − κ_up · H(S_{ℓ−1} − θ_{ℓ−1})]
     where H is Heaviside function (1 if superthreshold, else 0).
+    The result is a read-out. SSOT §12.7: κ_up "enters only θ_eff … it is never an
+    assignment to θ_ℓ", so callers must not store it back as the level's threshold.
     Args:
         theta_ell: Current threshold at level ℓ
         S_ell_minus_1: Signal at level ℓ-1
@@ -488,7 +490,10 @@ class HierarchicalPrecisionNetwork:
             theta_min: Minimum allowed threshold
             theta_max: Maximum allowed threshold
         Returns:
-            Phase-modulated and cascade-modulated thresholds
+            Phase-modulated thresholds θ_ℓ (EQ-MS-4). With kappa_up > 0 and S_levels
+            given, the bottom-up factor is applied as well, and the result is the
+            read-out θ_eff (EQ-THEFF-1): use it for read-out only and never assign
+            it back to θ_ℓ (SSOT §12.7).
         """
         thetas = np.zeros(self.n_levels)
         for ell in range(self.n_levels):
@@ -504,7 +509,7 @@ class HierarchicalPrecisionNetwork:
             else:
                 # Top level: no top-down PAC
                 thetas[ell] = theta_0[ell]
-            # 2) Bottom-up Threshold Cascade (§8.4)
+            # 2) Bottom-up cascade gating → θ_eff read-out (EQ-THEFF-1)
             if ell > 0 and S_levels is not None and kappa_up > 0:
                 thetas[ell] = bottom_up_threshold_cascade(
                     theta_ell=thetas[ell],

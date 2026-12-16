@@ -246,14 +246,26 @@ class TestApplyLevelIgnition:
         sys.apply_level_ignition(level=0, delta_refractory=10.0)
         assert sys.theta[0] <= 2.0
 
-    def test_bottom_up_suppression_when_kappa_up_set(self):
+    def test_kappa_up_never_assigned_to_theta(self):
+        """SSOT §12.7: κ_up "is never an assignment to θ_ℓ"."""
         sys = _make_system(kappa_up=0.5)
         for _ in range(5):
             sys.step(np.ones(3), np.ones(3), dt=0.1)
         theta_1_before = sys.theta[1]
         sys.apply_level_ignition(level=0, rho_S=0.1, delta_refractory=0.0)
-        # kappa_up=0.5 → θ_1 *= (1 - 0.5) = halved
-        assert sys.theta[1] < theta_1_before
+        assert sys.theta[1] == pytest.approx(theta_1_before)
+
+    def test_theta_eff_gates_upper_level_when_lower_superthreshold(self):
+        """EQ-THEFF-1: θ_eff,ℓ = θ_ℓ·(1 − κ_up·1[S_{ℓ−1} > θ_{ℓ−1}])."""
+        sys = _make_system(kappa_up=0.5)
+        sys.step(np.ones(3), np.ones(3), dt=0.1)
+        th = sys.theta.copy()
+        S = np.array([th[0] + 1.0, th[1] - 1.0, 0.0])  # level 0 above, level 1 below
+        eff = sys.theta_eff(S)
+        assert eff[0] == pytest.approx(th[0])
+        assert eff[1] == pytest.approx(th[1] * 0.5)
+        assert eff[2] == pytest.approx(th[2])
+        assert np.array_equal(sys.theta, th)  # read-out leaves the state untouched
 
     def test_no_suppression_when_kappa_up_zero(self):
         sys = _make_system(kappa_up=0.0)

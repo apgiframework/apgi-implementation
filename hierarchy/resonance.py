@@ -254,9 +254,8 @@ class NestedResonanceSystem:
                     continue
                 effective = delta * (decay ** abs(j - level))
                 self.phi[j] = (self.phi[j] + effective) % (2.0 * np.pi)
-        # Bottom-up cascade: lower-level ignition suppresses the level above
-        if level + 1 < self.n_levels and self.kappa_up > 0.0:
-            self.theta[level + 1] *= 1.0 - self.kappa_up
+        # No bottom-up assignment here: κ_up gates only the read-out θ_eff
+        # (EQ-THEFF-1, SSOT §12.7: "never an assignment to θ_ℓ"). See `theta_eff`.
 
     @property
     def primary_signal(self) -> float:
@@ -267,6 +266,15 @@ class NestedResonanceSystem:
     def primary_threshold(self) -> float:
         """Phase-modulated threshold at the bottom level."""
         return float(self.theta[0])
+
+    def theta_eff(self, S_levels: np.ndarray | None = None) -> np.ndarray:
+        """Effective thresholds with bottom-up cascade gating (EQ-THEFF-1, read-out only).
+        θ_eff,ℓ = θ_ℓ · (1 − κ_up · 1[S_{ℓ−1} > θ_{ℓ−1}]) for ℓ ≥ 1; θ_eff,0 = θ_0.
+        S_levels defaults to the system's own per-level accumulators. The NE factor of
+        EQ-THEFF-1 is applied to the primary level by the core read-out, not here.
+        """
+        S = self.S if S_levels is None else np.asarray(S_levels, dtype=float)
+        return effective_thresholds(self.theta, S, self.kappa_up)
 
     @property
     def ignition_windows(self) -> np.ndarray:
@@ -326,6 +334,21 @@ class NestedResonanceSystem:
             else:
                 thetas[level] = self.theta_0[level]
         return np.clip(thetas, self.theta_min, self.theta_max)
+
+
+def effective_thresholds(thetas: np.ndarray, S_levels: np.ndarray, kappa_up: float) -> np.ndarray:
+    """EQ-THEFF-1 bottom-up gating for every level (SSOT §12.7); a read-out, never a state.
+    θ_eff,ℓ = θ_ℓ · (1 − κ_up · 1[S_{ℓ−1} > θ_{ℓ−1}]) for ℓ ≥ 1, and θ_eff,0 = θ_0.
+    The gate compares the lower level's signal with its own threshold θ_{ℓ−1}
+    (not θ_eff,ℓ−1), so gating does not propagate through the read-out.
+    """
+    th = np.asarray(thetas, dtype=float)
+    S = np.asarray(S_levels, dtype=float)
+    out = th.copy()
+    if kappa_up > 0.0 and th.size > 1:
+        gate = (S[:-1] > th[:-1]).astype(float)
+        out[1:] = th[1:] * (1.0 - kappa_up * gate)
+    return out
 
 
 def build_resonance_system(

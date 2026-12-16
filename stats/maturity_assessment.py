@@ -47,6 +47,9 @@ def assess_hierarchical_architecture(
     phi_levels: list[np.ndarray],
     pi_levels: list[np.ndarray],
     fs: float = 1.0,
+    theta_eff_levels: list[np.ndarray] | None = None,
+    kappa_up: float | None = None,
+    cascade_signal_levels: list[np.ndarray] | None = None,
 ) -> tuple[float, float, float, list[str], list[str]]:
     """Assess hierarchical architecture maturity (§8).
     Evaluates:
@@ -60,6 +63,16 @@ def assess_hierarchical_architecture(
         phi_levels: List of phase trajectories
         pi_levels: List of precision trajectories
         fs: Sampling frequency (Hz)
+        theta_eff_levels: Optional per-level effective thresholds θ_eff (EQ-THEFF-1).
+            SSOT §12.7 puts κ_up only in θ_eff, never in θ_ℓ, so the cascade is
+            scored from θ_eff when it is given (with kappa_up). For each adjacent
+            pair the gate is S_{ℓ−1} > θ_{ℓ−1}; the pair scores the realised
+            fractional drop 1 − θ_eff,ℓ/θ_ℓ on gated steps divided by κ_up (1 = the
+            specified cascade, clipped to [0, 1]), or 0 if the gate never opens.
+            Without theta_eff_levels the legacy heuristic on θ_ℓ is used.
+        kappa_up: Bottom-up cascade strength κ_up used to normalise the score.
+        cascade_signal_levels: Optional per-level signals that the EQ-THEFF-1 gate
+            compared with θ_{ℓ−1} (the model's own S_ℓ). Defaults to signal_levels.
     Returns:
         (pac_score, cascade_score, coherence_score, issues, recommendations)
     """
@@ -90,7 +103,19 @@ def assess_hierarchical_architecture(
             recommendations.append("Increase kappa_down coupling strength")
     # 2. Threshold Cascade Effectiveness (IMPROVED)
     cascade_score = 0.0
-    if n_levels > 1:
+    if n_levels > 1 and theta_eff_levels is not None:
+        cascade_score = _cascade_score_theta_eff(
+            cascade_signal_levels if cascade_signal_levels is not None else signal_levels,
+            theta_levels,
+            theta_eff_levels,
+            kappa_up,
+            issues,
+            recommendations,
+        )
+    elif n_levels > 1:
+        # Legacy heuristic: suppression of θ_ℓ itself. Under SSOT §12.7 θ_ℓ carries
+        # no κ_up, so a model that follows the spec scores ≈ 0 here; pass
+        # theta_eff_levels to score the cascade where the spec puts it.
         # Measure actual suppression magnitude when lower levels are suprathreshold
         cascade_effects = []
         for ell in range(1, n_levels):
@@ -153,11 +178,54 @@ def assess_hierarchical_architecture(
     # Check for issues
     if pac_score < 20:
         issues.append("Weak phase-amplitude coupling")
-    if cascade_score < 20:
+    if cascade_score < 20 and not any("cascade" in i.lower() for i in issues):
         issues.append("Weak threshold cascade")
     if coherence_score < 20:
         issues.append("Low cross-level coherence")
     return pac_score, cascade_score, coherence_score, issues, recommendations
+
+
+def _cascade_score_theta_eff(
+    signal_levels: list[np.ndarray],
+    theta_levels: list[np.ndarray],
+    theta_eff_levels: list[np.ndarray],
+    kappa_up: float | None,
+    issues: list[str],
+    recommendations: list[str],
+) -> float:
+    """Cascade score from θ_eff (EQ-THEFF-1); see assess_hierarchical_architecture."""
+    if not kappa_up or kappa_up <= 0.0:
+        issues.append("No threshold cascade configured (kappa_up = 0)")
+        recommendations.append("Set kappa_up > 0 to enable bottom-up cascade gating")
+        return 0.0
+    n = min(len(signal_levels), len(theta_levels), len(theta_eff_levels))
+    pair_scores: list[float] = []
+    silent: list[int] = []
+    for ell in range(1, n):
+        m = min(
+            len(signal_levels[ell - 1]),
+            len(theta_levels[ell - 1]),
+            len(theta_levels[ell]),
+            len(theta_eff_levels[ell]),
+        )
+        if m <= 10:
+            continue
+        s_lo = np.asarray(signal_levels[ell - 1][:m], dtype=float)
+        th_lo = np.asarray(theta_levels[ell - 1][:m], dtype=float)
+        th_up = np.asarray(theta_levels[ell][:m], dtype=float)
+        th_eff = np.asarray(theta_eff_levels[ell][:m], dtype=float)
+        gate = (s_lo > th_lo) & (th_up > 1e-12)
+        if int(gate.sum()) < 5:
+            silent.append(ell - 1)
+            pair_scores.append(0.0)
+            continue
+        realised = float(np.mean(1.0 - th_eff[gate] / th_up[gate]))
+        pair_scores.append(min(1.0, max(0.0, realised / kappa_up)))
+    if silent:
+        levels = ", ".join(str(i) for i in silent)
+        issues.append(f"Cascade never engaged: level(s) {levels} never exceeded threshold")
+        recommendations.append("Raise lower-level drive or lower upper-level θ₀ for cascade")
+    return float(np.mean(pair_scores) * 100) if pair_scores else 0.0
 
 
 def assess_statistical_validation(
@@ -249,6 +317,9 @@ def assess_overall_maturity(
     phi_levels: list[np.ndarray] | None = None,
     pi_levels: list[np.ndarray] | None = None,
     fs: float = 1.0,
+    theta_eff_levels: list[np.ndarray] | None = None,
+    kappa_up: float | None = None,
+    cascade_signal_levels: list[np.ndarray] | None = None,
 ) -> MaturityScore:
     """Comprehensive maturity assessment combining all components.
     Args:
@@ -258,6 +329,9 @@ def assess_overall_maturity(
         phi_levels: Optional list of phase trajectories
         pi_levels: Optional list of precision trajectories
         fs: Sampling frequency (Hz)
+        theta_eff_levels: Optional per-level θ_eff (EQ-THEFF-1) for the cascade score
+        kappa_up: κ_up used to normalise the cascade score
+        cascade_signal_levels: Optional per-level signals the cascade gate used
     Returns:
         MaturityScore with all metrics and recommendations
     """
@@ -272,7 +346,16 @@ def assess_overall_maturity(
         pi_levels = [np.ones_like(signal)]
     # Assess hierarchical architecture
     pac_score, cascade_score, coherence_score, hier_issues, hier_recs = (
-        assess_hierarchical_architecture(signal_levels, theta_levels, phi_levels, pi_levels, fs=fs)
+        assess_hierarchical_architecture(
+            signal_levels,
+            theta_levels,
+            phi_levels,
+            pi_levels,
+            fs=fs,
+            theta_eff_levels=theta_eff_levels,
+            kappa_up=kappa_up,
+            cascade_signal_levels=cascade_signal_levels,
+        )
     )
     hierarchical_score = float(0.4 * pac_score + 0.3 * cascade_score + 0.3 * coherence_score)
     # Assess statistical validation

@@ -49,7 +49,8 @@ def test_apply_level_ignition():
     th0 = sys.theta[1]
     sys.apply_level_ignition(0, rho_S=0.1, delta_refractory=0.5)
     assert sys.S[0] == pytest.approx(0.1)
-    assert sys.theta[1] == pytest.approx(th0 * 0.9)
+    # SSOT §12.7: κ_up is never assigned to θ_ℓ; it gates only θ_eff (EQ-THEFF-1).
+    assert sys.theta[1] == pytest.approx(th0)
     with pytest.raises(ValueError, match="out of range"):
         sys.apply_level_ignition(5)
 

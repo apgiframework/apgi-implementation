@@ -230,6 +230,21 @@ See `docs/ENGINE.md` for the item-by-item map.
   level's θ is constant is now explained, and the misleading "threshold dynamics
   disabled" comment is corrected. Its pipeline is now seeded (`seed = 42`), so the
   reported maturity scores are reproducible.
+- Bottom-up cascade aligned with SSOT §12.7: κ_up gates only the read-out θ_eff
+  (EQ-THEFF-1) and is never written into θ_ℓ. Removed the assignments in
+  `NestedResonanceSystem.apply_level_ignition` and in the pipeline's non-resonance branch.
+  New `hierarchy.resonance.effective_thresholds` and `NestedResonanceSystem.theta_eff`.
+  In hierarchical mode `step()` returns `hierarchical_theta_eff` and the
+  `hierarchical_S_levels` its gate used. `kappa_up` is the key the pipeline reads, with
+  `resonance_kappa_up` as a fallback; before, the default resonance path read only
+  `resonance_kappa_up`, so `kappa_up` had no effect there. Level 0 has no lower level, so
+  the primary ignition decision and the golden masters are unchanged.
+- `stats.maturity_assessment`: with `theta_eff_levels` and `kappa_up`, the cascade score
+  is computed from θ_eff. For each adjacent level pair: the realised fraction of κ_up on
+  steps where S_{ℓ−1} > θ_{ℓ−1}, or 0 if the gate never opens; the score is the mean
+  over pairs. Without them, the previous θ_ℓ heuristic is kept, and documented as
+  scoring ≈ 0 for a spec-compliant model. `examples/11_maturity_assessment.py` passes
+  θ_eff, and its advice is conditional on the component scores.
 - `examples/05_bold_thermodynamics.py`: the overall Landauer check now uses the
   Joule-valued energy `C_landauer` (R_L · N_erase · k_B·T·ln 2). Before, it divided the AU
   cost C by 1e20, called the result joules, and reported a spurious violation. The
