@@ -66,6 +66,10 @@ release. The API is unchanged; the change is to the defaults.
 - Fallbacks for an absent config key now match the SSOT defaults: `ne_on_threshold`
   defaults to True and `r_max` to 10 s⁻¹ in the legacy path. The NE-stability warning no
   longer cites a stale section.
+- `APGIConfig` / `create_production_config` defaults: θ₀ 1.0 → 0.35 AU and β_DA 1.15 → 0,
+  and β_DA is no longer restricted to ≥ 0 (SSOT §6.1, §6.2). Remaining fallbacks for
+  `ignite_tau`, `lam`, `tau_s` and `eta` use the v1.2 values. `docs/API-REFERENCE.md` lists
+  the v1.2 core defaults in place of the v1.0 dictionary.
 
 ### Infrastructure
 - PyTensor ≥ 2.37 scan API and UTF-8 file reads (F11, d153f6a); the lint & types CI gate
