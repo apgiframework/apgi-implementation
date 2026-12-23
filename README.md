@@ -8,6 +8,8 @@
 
 APGI is a computational framework for modeling allostatic threshold dynamics in biological systems. It integrates signal processing, precision-weighted accumulation, threshold adaptation, and ignition mechanisms with optional advanced features including Kuramoto oscillators, reservoir computing, and thermodynamic constraints.
 
+![APGI Framework Overview](docs/apgi-framework-overview.jpg)
+
 **Key Features:**
 - ✅ Complete signal preprocessing pipeline
 - ✅ Free Energy Principle-grounded precision system
@@ -23,6 +25,20 @@ APGI is a computational framework for modeling allostatic threshold dynamics in 
 - ✅ Observable mapping to neural/behavioral data
 - ✅ Fixed-point stability analysis
 - ✅ Comprehensive parameter validation
+
+---
+## How This Relates to Other APGI Repositories
+
+**apgi-framework:** the companion code for the four APGI papers, including their figure and simulation scripts (tag v1.1.0).
+
+**apgi-hardware:** the v1.2 core on an Arduino UNO Q, with hardware-in-the-loop apps and a verification bench; its recordings replay offline through identical code.
+
+**apgi-lean:** the registry, the Lean proofs and the verification routines. This repository pins its golden vectors in `.apgi-spec.lock`, and apgi-lean cross-checks this repository's `apgi_core` package at a pinned commit. Conformance tests TC-01, 02, 03, 11, 12, 17, 22 and 23 are checked there, not here.
+
+**apgi-research:** the desktop platform for paradigm simulations and human-supervised parameter tuning.
+
+**apgi-implementation (this repository):** the reference implementation of the v1.2 core. It holds the registered protocol bundle, the canonical core, the validation and falsification protocols, and the K-gate pipeline. Comparing analysis code with the pre-registration (TC-25, TC-26) belongs here.
+
 ---
 ## Quick Start
 ### Installation
