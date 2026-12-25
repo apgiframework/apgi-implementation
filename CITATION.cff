@@ -14,10 +14,10 @@ abstract: >-
 type: software
 license: MIT
 version: "1.2.0"
-doi: 10.5281/zenodo.21632264
-date-released: "2026-12-15"
+doi: 10.5281/zenodo.25588767
+date-released: "2026-12-24"
 repository-code: "https://github.com/apgiframework/apgi-implementation"
-url: "https://doi.org/10.5281/zenodo.21632264"
+url: "https://doi.org/10.5281/zenodo.25588767"
 authors:
   - family-names: Pesochin
     given-names: Dimitry

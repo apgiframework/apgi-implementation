@@ -94,7 +94,7 @@ apgi = "main:main"
 Homepage = "https://github.com/apgiframework/apgi-implementation"
 Repository = "https://github.com/apgiframework/apgi-implementation"
 Issues = "https://github.com/apgiframework/apgi-implementation/issues"
-Zenodo = "https://doi.org/10.5281/zenodo.21632264"
+Zenodo = "https://doi.org/10.5281/zenodo.25588766"
 [tool.setuptools.packages.find]
 where = ["."]
 # active_inference was missing here even though pipeline.py imports it at
