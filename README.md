@@ -1,50 +1,58 @@
 # APGI: Allostatic Precision-Gated Ignition
 
+APGI is a computational framework for modeling allostatic threshold dynamics in biological systems. It integrates signal processing, precision-weighted accumulation, threshold adaptation, and ignition mechanisms with optional advanced features including Kuramoto oscillators, reservoir computing, and thermodynamic constraints.
+
 [![CI](https://github.com/apgiframework/apgi-implementation/actions/workflows/ci.yml/badge.svg)](https://github.com/apgiframework/apgi-implementation/actions/workflows/ci.yml)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25588766-blue)](https://doi.org/10.5281/zenodo.25588766)
 [![OSF](https://img.shields.io/badge/OSF-t5hcq-lightblue)](https://osf.io/t5hcq)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-APGI is a computational framework for modeling allostatic threshold dynamics in biological systems. It integrates signal processing, precision-weighted accumulation, threshold adaptation, and ignition mechanisms with optional advanced features including Kuramoto oscillators, reservoir computing, and thermodynamic constraints.
+[Quick Start](#quick-start) · [Documentation](#documentation) · [Architecture](#architecture) · [Configuration](#configuration) · [Testing](#testing) · [SSOT v1.2](#apgi-ssot-v12) · [Citation](#citation) · [Archive](https://doi.org/10.5281/zenodo.25588766)
+
+## How this repo relates to the other APGI repositories
+
+- **[apgi-framework](https://github.com/apgiframework/apgi-framework):** the companion code for the four APGI papers, including their figure and simulation scripts.
+- **[apgi-lean](https://github.com/apgiframework/apgi-lean):** the registry, the Lean proofs and the verification routines.
+- **[apgi-validation](https://github.com/apgiframework/apgi-validation):** the application layer: the registered protocol bundle, the validation and falsification protocols and the K-gate pipeline.
+- **[apgi-api](https://github.com/apgiframework/apgi-api):** the hosted REST API at `api.apgiframework.com` for the research pilot: consent, battery ingestion, scoring and norms.
+- **[apgi-system](https://github.com/apgiframework/apgi-system):** the testing, simulation and analysis platform, with a desktop GUI, a REST API server and a Python API.
+- **[apgi-research](https://github.com/apgiframework/apgi-research):** the desktop platform for paradigm simulations and human-supervised parameter tuning.
+- **[apgi-hardware](https://github.com/apgiframework/apgi-hardware):** the v1.2 core on an Arduino UNO Q, with hardware-in-the-loop apps and a verification bench.
+- **[APGI-Appendix](https://github.com/apgiframework/APGI-Appendix):** an iOS and macOS reference and learning app with a glossary, a bibliography and an illustrative simulator.
+- **[APGI-Explorer](https://github.com/apgiframework/APGI-Explorer):** an iOS and macOS self-report questionnaire app.
+- **apgi-implementation (this repository):** the reference implementation of the APGI v1.2 core, with the computation engine and the identifiability and recovery gates.
 
 ![APGI Framework Overview](docs/apgi-framework-overview.jpg)
 
-**Key Features:**
-- ✅ Complete signal preprocessing pipeline
-- ✅ Free Energy Principle-grounded precision system
-- ✅ Precision-weighted signal accumulation
-- ✅ Allostatic threshold dynamics
-- ✅ Hard and soft ignition mechanisms
-- ✅ Post-ignition reset and refractory periods
-- ✅ Continuous-time SDE formulation
-- ✅ Hierarchical multi-timescale architecture
-- ✅ Kuramoto oscillators with phase coupling
-- ✅ Liquid state machine reservoir layer
-- ✅ Landauer's principle thermodynamic grounding
-- ✅ Observable mapping to neural/behavioral data
-- ✅ Fixed-point stability analysis
-- ✅ Comprehensive parameter validation
+## Key Features
 
----
-## How This Relates to Other APGI Repositories
+- **Complete signal preprocessing pipeline** 
+- **Precision system grounded in the Free Energy Principle** 
+- **Precision-weighted signal accumulation** 
+- **Allostatic threshold dynamics** 
+- **Hard and soft ignition mechanisms** 
+- **Post-ignition reset and refractory periods** 
+- **Continuous-time SDE formulation** 
+- **Hierarchical multi-timescale architecture** 
+- **Kuramoto oscillators with phase coupling** 
+- **Liquid state machine reservoir layer** 
+- **Landauer's principle thermodynamic grounding** 
+- **Observable mapping to neural/behavioral data** 
+- **Fixed-point stability analysis** 
+- **Comprehensive parameter validation** 
+- **Kuramoto Oscillators:** Coupled phase dynamics with OU noise
+- **Reservoir Layer:** Liquid state machine with ridge regression
+- **Thermodynamics:** Landauer's principle grounding
+- **Observable Mapping:** Neural and behavioral observables
+- **Stability Analysis:** Fixed-point and bifurcation analysis
+- **Hierarchical System:** Multi-timescale processing
 
-**apgi-framework:** the companion code for the four APGI papers, including their figure and simulation scripts (tag v1.1.0).
-
-**apgi-hardware:** the v1.2 core on an Arduino UNO Q, with hardware-in-the-loop apps and a verification bench; its recordings replay offline through identical code.
-
-**apgi-lean:** the registry, the Lean proofs and the verification routines. This repository pins its golden vectors in `.apgi-spec.lock`, and apgi-lean cross-checks this repository's `apgi_core` package at a pinned commit. Conformance tests TC-01, 02, 03, 11, 12, 17, 22 and 23 are checked there, not here.
-
-**apgi-research:** the desktop platform for paradigm simulations and human-supervised parameter tuning.
-
-**apgi-implementation (this repository):** the reference implementation of the v1.2 core. It holds the registered protocol bundle, the canonical core, the validation and falsification protocols, and the K-gate pipeline. Comparing analysis code with the pre-registration (TC-25, TC-26) belongs here.
-
----
-## Quick Start
 ### Installation
+
 ```bash
 # Clone repository
-git clone <repository-url>
+git clone https://github.com/apgiframework/apgi-implementation.git
 cd apgi-implementation
 # Install with core dependencies
 pip install -e .
@@ -53,7 +61,9 @@ pip install -e ".[all]"
 # Verify installation
 python -m pytest tests/ -v
 ```
+
 ### Basic Usage
+
 ```python
 from pipeline import APGIPipeline
 from config import CONFIG
@@ -78,7 +88,7 @@ print(f"Ignition: {result['B']}")
 
 ### Reproducibility
 
-The defaults are the canonical parameterisation from the Notation Appendix, and
+The defaults are the canonical parameterization from the Notation Appendix, and
 configuration validation **fails closed**: a config that violates the
 specification raises rather than running and returning plausible-looking
 numbers. Pass `strict=False` to opt out explicitly; the departure is then
@@ -103,13 +113,15 @@ dependency version — everything needed to regenerate the output exactly.
 
 Configuration resolves across four layers (lowest precedence first): built-in
 defaults, a TOML/JSON file from `configs/`, `APGI_*` environment variables, then
-explicit arguments. An unrecognised `APGI_*` variable raises rather than being
+explicit arguments. An unrecognized `APGI_*` variable raises rather than being
 ignored.
 
 ```bash
 APGI_CONFIG=configs/prod.toml APGI_SEED=42 python main.py
 ```
+
 ### Run Examples
+
 ```bash
 # Basic usage
 python examples/01_basic_usage.py
@@ -140,28 +152,17 @@ python examples/14_bold_calibration.py
 # Hierarchical power spectrum
 python examples/15_hierarchy_power_spectrum.py
 ```
----
-## Documentation
-### Getting Started
-- **[API Reference](docs/API-REFERENCE.md)** - Complete API documentation
-- **[Parameter Constraints](docs/PARAMETER-CONSTRAINTS.md)** - Parameter guide
-### Understanding the System
-- **[Design Choices](docs/DESIGN-CHOICES.md)** - Implementation rationale
-- **[Specification](docs/APGI-Specs.md)** - Full mathematical specification
-- **[APGI Overview](docs/APGI.md)** - Mathematical framework overview
-- **[Thermodynamic Grounding](docs/APGI-Thermodynamic-Grounding.md)** - Landauer's principle analysis
-### Troubleshooting & Advanced Topics
-- **[Troubleshooting Guide](docs/TROUBLESHOOTING.md)** - Common errors and solutions
-### Spectral & Hierarchical
-- **[Spectral Validation](docs/SPECTRAL-VALIDATION.md)** - 1/f spectral validation guide
-- **[Hierarchical Guide](docs/HIERARCHICAL-GUIDE.md)** - Multi-timescale architecture guide
-### Computation engine & desk science
+
+### Computation engine and analytical tooling
+
 - **[Computation Engine](docs/ENGINE.md)** - model variants, the qualified reference `apgi_reduced`, K7 identifiability/recovery, run manifests
 - **[CI Gates](docs/CI-GATES.md)** - the required gates and how to run each locally
 - **[Dependency Matrix](DEPENDENCY-MATRIX.md)** - ownership, dependency direction, deprecations
----
+
 ## Architecture
+
 ### Core Components
+
 ```text
 APGIPipeline
 ├── Signal Preprocessing
@@ -196,7 +197,7 @@ APGIPipeline
 │   ├── Coupled phase dynamics
 │   ├── Ornstein-Uhlenbeck noise
 │   └── Phase reset on ignition
-├── Reservoir Layer 
+├── Reservoir Layer
 │   ├── Fixed random weights
 │   ├── Ridge regression readout
 │   └── Suprathreshold amplification
@@ -208,82 +209,16 @@ APGIPipeline
 │   ├── Neural observable extraction
 │   ├── Behavioral observable extraction
 │   └── Key prediction validation
-└── Stability Analysis 
+└── Stability Analysis
     ├── Jacobian computation
     ├── Eigenvalue analysis
     └── Bifurcation detection
 ```
-### Module Organization
-```text
-apgi-implementation/
-├── core/                          # Core components
-│   ├── allostatic.py              # Allostatic dynamics
-│   ├── compliance.py              # Compliance validation
-│   ├── config_schema.py           # Pydantic config schemas
-│   ├── logging_config.py          # Logging configuration
-│   ├── preprocessing.py           # Signal preprocessing
-│   ├── precision.py               # Precision system
-│   ├── accumulation.py            # Signal accumulation
-│   ├── threshold.py               # Threshold dynamics
-│   ├── ignition.py                # Ignition mechanism
-│   ├── reset.py                   # Post-ignition reset
-│   ├── sde.py                     # SDE integration
-│   ├── thermodynamics.py          # Landauer's principle
-│   └── validation.py              # Parameter validation
-├── hierarchy/                     # Hierarchical architecture
-│   ├── coupling.py                # Cross-level coupling
-│   └── multiscale.py              # Multi-timescale system
-├── oscillation/                   # Oscillatory coupling
-│   ├── kuramoto.py                # Kuramoto oscillators
-│   ├── phase.py                   # Phase dynamics
-│   └── threshold_modulation.py    # Threshold modulation
-├── reservoir/                     # Reservoir computing
-│   ├── liquid_network.py          # Liquid network
-│   └── liquid_state_machine.py    # LSM implementation
-├── validation/                    # Observable mapping
-│   ├── empirical_validation.py    # Empirical validation
-│   └── observable_mapping.py      # Neural/behavioral observables
-├── analysis/                      # Stability analysis
-│   └── stability.py               # Fixed-point analysis
-├── stats/                         # Statistical analysis
-│   ├── maturity_assessment.py     # Maturity assessment
-│   ├── spectral_model.py          # Lorentzian spectral fitting
-│   ├── spectral_extraction.py     # 1/f signature extraction
-│   ├── avalanche.py               # Neuronal avalanche analysis
-│   └── hurst.py                   # Hurst exponent (DFA, Welch)
-├── energy/                        # Thermodynamics
-│   ├── bold_calibration.py        # BOLD calibration
-│   ├── calibration_utils.py      # Calibration utilities
-│   └── thermodynamics.py          # Thermodynamic constraints
-├── models/                        # Seven model variants; apgi_reduced is the qualified reference
-├── model_registry/                # Variant registry, parameter mapping
-├── engine/                        # Prediction error, somatic gain, ignition sim, latent state, counterfactuals, provenance
-├── estimation/                    # Likelihood, MCMC/PyMC, K7a identifiability, K7c recovery, gate table
-├── adapters/                      # Canonical inputs/outputs, version adapter
-├── runtime/                       # Session engine, checkpoints, batch runner, run manifest
-├── qualification/                 # Executable qualification of apgi_reduced
-├── tools/                         # check_dependencies.py, run_k7.py
-├── gates/                         # (generated by tools/run_k7.py; not committed)
-├── tests/                         # Test suite (100+ test files)
-├── examples/                      # Example scripts (15 examples)
-├── docs/                          # Documentation
-│   ├── API-REFERENCE.md
-│   ├── DESIGN-CHOICES.md
-│   ├── PARAMETER-CONSTRAINTS.md
-│   ├── SPECTRAL-VALIDATION.md
-│   ├── HIERARCHICAL-GUIDE.md
-│   ├── TROUBLESHOOTING.md
-│   ├── APGI-Specs.md
-│   └── APGI.md
-├── pipeline.py                    # Main pipeline
-├── config.py                      # Configuration
-├── main.py                        # CLI interface
-├── pyproject.toml                 # Project configuration
-└── README.md                      # This file
-```
----
+
 ## Configuration
+
 ### Minimal Configuration
+
 ```python
 from config import CONFIG
 from pipeline import APGIPipeline
@@ -291,7 +226,9 @@ from pipeline import APGIPipeline
 # Use default configuration
 pipeline = APGIPipeline(CONFIG)
 ```
+
 ### Custom Configuration
+
 ```python
 config = {
     # Signal preprocessing
@@ -313,151 +250,126 @@ config = {
 pipeline = APGIPipeline(config)
 ```
 See [Parameter Constraints](docs/PARAMETER-CONSTRAINTS.md) for complete parameter guide.
----
+
+## Neuromodulation
+
+### Acetylcholine (ACh)
+
+- Modulates exteroceptive precision
+- Increases attention to external signals
+- Typical range: 0.5-1.5
+
+### Norepinephrine (NE)
+
+- Modulates either precision or threshold (not both)
+- Increases arousal/vigilance
+- Typical range: 0-1.0
+
+### Dopamine (DA)
+
+- Additive bias to interoceptive signal
+- Encodes motivation/reward
+- Typical range: -1.0 to 1.0
+
+## Observable Mapping
+
+### Neural Observables
+
+- **S(t) → Gamma-band power** (30-100 Hz)
+- **θ(t) → P300/N200 ERP amplitude**
+- **B(t) → Global ignition (gamma synchrony)**
+
+### Behavioral Observables
+
+- **S(t) → Perceptual sensitivity (d')**
+- **θ(t) → RT variability, response criterion**
+- **B(t) → Overt decision/button press**
+
+### Key Testable Prediction
+
+- Hit rate ∝ P_ign(t) = σ(Δ(t) / τ_σ)
+- Margin Δ(t) = S(t) - θ(t) outperforms S(t) alone
+
+## Thermodynamic Grounding
+
+### Landauer's Principle
+
+```text
+E_min = κ_meta · N_erase · k_B · T_env · ln(2)
+where N_erase ≈ log₂(S / ε_stab)
+```
+
+### Metabolic Constraint
+
+```text
+C(t) ≥ κ_meta · N_erase(t) · k_B · T_env · ln(2)
+```
+
+### Physical Constants
+
+- Boltzmann constant: 1.38 × 10⁻²³ J/K
+- Environment temperature: 310 K (37°C)
+- Metabolic efficiency: 1.0 (configurable)
+
 ## Testing
+
 ### Run All Tests
+
 ```bash
 python -m pytest tests/ -v
 ```
+
 ### Run Specific Test File
+
 ```bash
 python -m pytest tests/test_pipeline.py -v
 ```
+
 ### Run with Coverage
+
 ```bash
 python -m pytest tests/ --cov=. --cov-report=html
 ```
+
 ### Test Results
+
 - **Total Tests:** 799
 - **Execution Time:** ~2.5 seconds
 - **Coverage:** All major components
----
+
 ## Performance
+
 | Metric | Value | Notes |
 | :--- | :--- | :--- |
 | Pipeline step | ~0.1 ms | Single step execution |
 | Memory (base) | ~10 MB | Minimal configuration |
 | Memory (per 1000 steps) | ~1 MB | History storage |
 | Test suite | ~2.5 s | 799 tests |
-| Examples | < 30 s | All 15 examples |
----
-## Key Features
-### Signal Processing
-- Online variance estimation (EMA)
-- Z-score normalization
-- Generative model dynamics (optional)
-### Precision System
-- Free Energy Principle grounding
-- Precision clamping [0.01, 100]
-- Neuromodulatory gains (ACh, NE, DA)
-- Precision ODE (optional)
-### Threshold Dynamics
-- Allostatic update rule
-- Metabolic cost computation
-- Information value computation
-- Exponential decay
-### Ignition Mechanism
-- Hard threshold (binary)
-- Soft threshold (sigmoid)
-- Ignition margin computation
-### Advanced Features
-- **Kuramoto Oscillators:** Coupled phase dynamics with OU noise
-- **Reservoir Layer:** Liquid state machine with ridge regression
-- **Thermodynamics:** Landauer's principle grounding
-- **Observable Mapping:** Neural and behavioral observables
-- **Stability Analysis:** Fixed-point and bifurcation analysis
-- **Hierarchical System:** Multi-timescale processing
----
-## Neuromodulation
-### Acetylcholine (ACh)
-- Modulates exteroceptive precision
-- Increases attention to external signals
-- Typical range: 0.5-1.5
-### Norepinephrine (NE)
-- Modulates either precision or threshold (not both)
-- Increases arousal/vigilance
-- Typical range: 0-1.0
-### Dopamine (DA)
-- Additive bias to interoceptive signal
-- Encodes motivation/reward
-- Typical range: -1.0 to 1.0
----
-## Observable Mapping
-### Neural Observables
-- **S(t) → Gamma-band power** (30-100 Hz)
-- **θ(t) → P300/N200 ERP amplitude**
-- **B(t) → Global ignition (gamma synchrony)**
-### Behavioral Observables
-- **S(t) → Perceptual sensitivity (d')**
-- **θ(t) → RT variability, response criterion**
-- **B(t) → Overt decision/button press**
-### Key Testable Prediction
-- Hit rate ∝ P_ign(t) = σ(Δ(t) / τ_σ)
-- Margin Δ(t) = S(t) - θ(t) outperforms S(t) alone
----
-## Thermodynamic Grounding
-### Landauer's Principle
-```text
-E_min = κ_meta · N_erase · k_B · T_env · ln(2)
-where N_erase ≈ log₂(S / ε_stab)
-```
-### Metabolic Constraint
-```text
-C(t) ≥ κ_meta · N_erase(t) · k_B · T_env · ln(2)
-```
-### Physical Constants
-- Boltzmann constant: 1.38e-23 J/K
-- Environment temperature: 310 K (37°C)
-- Metabolic efficiency: 1.0 (configurable)
----
-## Troubleshooting
-### Common Errors
-**Error:** `ValueError: lam must be in (0,1)`
-- **Solution:** Set `config["lam"]` to value between 0 and 1
-**Error:** `ValueError: NE cannot modulate both precision and threshold`
-- **Solution:** Set either `ne_on_precision` or `ne_on_threshold` to False
-**Error:** `ValueError: dt=X exceeds max Y`
-- **Solution:** Reduce `dt` or increase timescales
-See [Troubleshooting Guide](docs/TROUBLESHOOTING.md) for more solutions.
----
-## Contributing
-### Development Setup
-```bash
-# Clone repository
-git clone <repository-url>
-cd apgi-implementation
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate
-# Install with development dependencies
-pip install -e ".[dev]"
-# Run tests
-python -m pytest tests/ -v
-```
-### Code Style
-- Follow PEP 8
-- Use type hints
-- Write comprehensive docstrings
-- Include spec references (§X.Y format)
-### Test Coverage
-- Write tests for new features
-- Ensure all tests pass
-- Maintain > 90% coverage
----
-## References
-### Specification
-- [APGI Specification](docs/APGI-Specs.md) - Full mathematical specification
-- [APGI Overview](docs/APGI.md) - Mathematical framework overview
-### Documentation Links
-- [API Reference](docs/API-REFERENCE.md) - Complete API documentation
-- [Design Choices](docs/DESIGN-CHOICES.md) - Implementation rationale
-- [Parameter Constraints](docs/PARAMETER-CONSTRAINTS.md) - Parameter guide
-- [APGI Overview](docs/APGI.md) - Mathematical framework overview
-- [Thermodynamic Grounding](docs/APGI-Thermodynamic-Grounding.md) - Landauer's principle analysis
-- [Spectral Validation](docs/SPECTRAL-VALIDATION.md) - 1/f spectral analysis guide
-- [Hierarchical Guide](docs/HIERARCHICAL-GUIDE.md) - Multi-timescale architecture guide
-- [Troubleshooting](docs/TROUBLESHOOTING.md) - Common errors and solutions
+| Examples | < 30 s | All 16 examples |
+
+## Documentation
+
+### Understanding the System
+
+- **[Design Choices](docs/DESIGN-CHOICES.md)** - Implementation rationale
+- **[Specification](docs/APGI-Specs.md)** - Full mathematical specification
+- **[APGI Overview](docs/APGI.md)** - Mathematical framework overview
+- **[Thermodynamic Grounding](docs/APGI-Thermodynamic-Grounding.md)** - Landauer's principle analysis
+- **[Spectral Validation](docs/SPECTRAL-VALIDATION.md)** - 1/f spectral validation guide
+- **[Hierarchical Guide](docs/HIERARCHICAL-GUIDE.md)** - Multi-timescale architecture guide
+- **[Troubleshooting Guide](docs/TROUBLESHOOTING.md)** - Common errors and solutions
+- **[API Reference](docs/API-REFERENCE.md)** - Complete API documentation
+- **[APGI Specification](docs/APGI-Specs.md)** - Full mathematical specification
+- **[APGI Overview](docs/APGI.md)** - Mathematical framework overview
+- **[Parameter Constraints](docs/PARAMETER-CONSTRAINTS.md)** - Parameter guide
+- **[Design Choices](docs/DESIGN-CHOICES.md)** - Implementation rationale
+- **[Thermodynamic Grounding](docs/APGI-Thermodynamic-Grounding.md)** - Landauer's principle analysis
+- **[Spectral Validation](docs/SPECTRAL-VALIDATION.md)** - 1/f spectral analysis guide
+- **[Hierarchical Guide](docs/HIERARCHICAL-GUIDE.md)** - Multi-timescale architecture guide
+- **[Troubleshooting](docs/TROUBLESHOOTING.md)** - Common errors and solutions
+
 ### Examples
+
 - [Basic Usage](examples/01_basic_usage.py) - Simple introduction
 - [Advanced Features](examples/02_advanced_features.py) - All features
 - [Observable Mapping](examples/03_observable_mapping.py) - Neural/behavioral observables
@@ -472,14 +384,17 @@ python -m pytest tests/ -v
 - [Validation E2E](examples/13_validation_e2e.py) - End-to-end validation
 - [BOLD Calibration](examples/14_bold_calibration.py) - BOLD calibration
 - [Hierarchy Power Spectrum](examples/15_hierarchy_power_spectrum.py) - Power spectrum analysis
----
-## License
 
-This software is licensed under the MIT License. See the [LICENSE](LICENSE) file for the complete license text.
+## APGI SSOT v1.2
 
-The APGI reference implementation is released as a DOI-archived replication artifact on [Zenodo](https://doi.org/10.5281/zenodo.25588766) for permanent archival and reproducibility.
+- **Specification:** the APGI Single Source of Truth (SSOT) v1.2, published in the [APGI v1.2 archive](https://doi.org/10.5281/zenodo.25024109).
+- **Reference engine:** `core/ssot_core.py` runs the canonical 15-step sequence of SSOT §10, ported from `core_step` in apgi-lean. `model_form="ssot_core"` is the default.
+- **Extensions:** the canonical form covers the minimal core only. Enabling any extension switches the run to `legacy_v1_1`, which is outside the conformance claim.
+- **Parameter constraints:** ranges and defaults are in [PARAMETER-CONSTRAINTS.md](docs/PARAMETER-CONSTRAINTS.md). The default threshold is θ₀ = 0.35 AU. The declared operating point OP-V12 (`config.OPERATING_POINT_V12`: γ_sig = 7.5, θ₀ = 0.62 AU, r_max = 10 s⁻¹) is a separate setting, used by `configs/prod.toml`.
+- **Numerical conformance:** the engine passes all 80 of apgi-lean's production cross-checks. A non-finite input or state raises an error and the step is rejected with no change of state (TC-13, `tests/test_ssot_core_stability.py`).
+- **Recovery gates:** [`gates/`](gates/README.md) holds the structural identifiability (K7a) and simulation recovery (K7c) results for the reduced model `apgi_reduced`. `theta_base` and `precision_weighted_learning_composite` pass both. `alpha` and `pi` cannot be identified separately, and `beta` passes K7a but fails K7c. The empirical gate, K7b, is `PENDING_DATA`, so no parameter is cleared for production use.
+- **Limitations:** conformance means that the code computes the specified equations. It is not evidence for the theory. Several audit items still need external approval; see [AUDIT-STATUS.md](docs/AUDIT-STATUS.md), [TRACEABILITY.md](docs/TRACEABILITY.md) and the draft [COMPATIBILITY-MATRIX.md](docs/COMPATIBILITY-MATRIX.md).
 
----
 ## Citation
 
 To cite the reference implementation, please use:
@@ -500,11 +415,10 @@ To cite the theoretical framework and epistemic architecture, please refer to th
 
 - **Zenodo Manuscript Records:** [APGI Framework on Zenodo](https://doi.org/10.5281/zenodo.21632263)
 - **OSF Preregistration:** [APGI OSF Project](https://osf.io/t5hcq)
-- **OSF Registries:** [APGI Registry](https://osf.io/registries/your-registry-id/)
+- **OSF Registration:** [yk29g](https://osf.io/yk29g), DOI [10.17605/OSF.IO/YK29G](https://doi.org/10.17605/OSF.IO/YK29G)
 
-The tripartite open-science infrastructure comprises:
-1. **GitHub:** Source code version control
-2. **Zenodo:** Permanent DOI-archived release snapshots
-3. **OSF:** Preregistration, supplementary materials, and registry links
+## License
 
----
+This software is licensed under the MIT License. See the [LICENSE](LICENSE) file for the complete license text.
+
+The APGI reference implementation is released as a DOI-archived replication artifact on [Zenodo](https://doi.org/10.5281/zenodo.25588766) for permanent archival and reproducibility.
